@@ -1,54 +1,57 @@
 
 /* =========================================================
    GANIME — CATÁLOGO Y TARJETAS
-   Diseño estilo plataforma de streaming
+   Diseño renovado: tarjetas limpias, equilibradas y espaciosas
    ========================================================= */
+
+/* VARIABLES DE TARJETA */
+
+.anime-card {
+  --card-background: var(--anime-card-bg, #151323);
+  --card-text: var(--anime-card-text, #f7f4ff);
+  --card-muted: #9690a8;
+  --card-accent: var(--anime-card-accent, #9b5cff);
+  --card-border: var(--anime-card-border, rgba(184, 145, 255, .22));
+
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--card-border);
+  border-radius: 17px;
+  background: var(--card-background);
+  color: var(--card-text);
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .16);
+  transition:
+    transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+.anime-card:hover {
+  z-index: 3;
+  transform: translateY(-4px);
+  border-color: var(--card-accent);
+  box-shadow:
+    0 12px 28px rgba(0, 0, 0, .32),
+    0 0 18px rgba(155, 92, 255, .12);
+}
+
+.anime-card:active {
+  transform: scale(.985);
+}
 
 /* CUADRÍCULA */
 
 .anime-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px 12px;
+  align-items: stretch;
+  gap: 23px 14px;
   width: 100%;
-  align-items: start;
 }
 
-/* TARJETA */
-
-.anime-card {
-  --card-background: #151323;
-  --card-text: #f7f4ff;
-  --card-muted: #827c94;
-  --card-accent: #9b5cff;
-
-  position: relative;
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid rgba(184, 145, 255, .18);
-  border-radius: 15px;
-  background: var(--card-background);
-  isolation: isolate;
-  transition:
-    transform .28s ease,
-    border-color .28s ease,
-    box-shadow .28s ease;
-}
-
-.anime-card:hover {
-  z-index: 3;
-  transform: translateY(-5px);
-  border-color: var(--card-accent);
-  box-shadow:
-    0 12px 30px rgba(0, 0, 0, .45),
-    0 0 18px rgba(155, 92, 255, .16);
-}
-
-.anime-card:active {
-  transform: scale(.98);
-}
-
-/* BOTÓN PRINCIPAL DE LA TARJETA */
+/* CONTENIDO PRINCIPAL */
 
 .anime-card-main {
   display: block;
@@ -69,7 +72,7 @@
 .anime-card-image {
   position: relative;
   width: 100%;
-  aspect-ratio: 3 / 4.25;
+  aspect-ratio: 3 / 4.15;
   overflow: hidden;
   background: linear-gradient(145deg, #30204e, #100e19);
 }
@@ -80,17 +83,15 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  transition:
-    transform .55s cubic-bezier(.2, .7, .2, 1),
-    filter .4s ease;
+  transition: transform .5s ease, filter .4s ease;
 }
 
 .anime-card:hover .anime-card-image img {
-  transform: scale(1.06);
-  filter: brightness(1.08);
+  transform: scale(1.045);
+  filter: brightness(1.06);
 }
 
-/* IMAGEN SIN PORTADA */
+/* IMAGEN VACÍA */
 
 .image-placeholder,
 .anime-card-placeholder {
@@ -101,11 +102,7 @@
   justify-content: center;
   padding: 15px;
   background:
-    radial-gradient(
-      circle at 50% 35%,
-      rgba(155, 92, 255, .5),
-      transparent 65%
-    ),
+    radial-gradient(circle at 50% 35%, rgba(155, 92, 255, .5), transparent 65%),
     linear-gradient(145deg, #241638, #0d0b14);
   color: rgba(255, 255, 255, .8);
   font-size: 42px;
@@ -117,40 +114,36 @@
 .anime-card-image::after {
   content: "";
   position: absolute;
-  inset: 45% 0 0;
+  inset: 55% 0 0;
   z-index: 1;
   pointer-events: none;
-  background: linear-gradient(
-    to bottom,
-    transparent,
-    rgba(0, 0, 0, .48)
-  );
+  background: linear-gradient(to bottom, transparent, rgba(0, 0, 0, .38));
 }
 
 /* ETIQUETAS */
 
 .anime-badges {
   position: absolute;
-  top: 9px;
-  left: 9px;
+  top: 10px;
+  left: 10px;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 5px;
+  gap: 6px;
 }
 
 .anime-badge {
-  max-width: 110px;
+  max-width: 115px;
   overflow: hidden;
-  padding: 5px 8px;
-  border: 1px solid rgba(255, 255, 255, .13);
-  border-radius: 5px;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 255, 255, .15);
+  border-radius: 7px;
   background: rgba(12, 9, 22, .88);
   color: #fff;
-  font-size: 8px;
-  font-weight: 850;
-  letter-spacing: .5px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .45px;
   text-overflow: ellipsis;
   white-space: nowrap;
   backdrop-filter: blur(9px);
@@ -179,15 +172,15 @@
 
 .anime-rating {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 10px;
+  bottom: 10px;
   z-index: 3;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 5px 8px;
+  gap: 5px;
+  padding: 6px 9px;
   border: 1px solid rgba(255, 218, 125, .25);
-  border-radius: 7px;
+  border-radius: 8px;
   background: rgba(10, 8, 17, .9);
   color: #ffd77c;
   font-size: 11px;
@@ -198,8 +191,9 @@
 /* INFORMACIÓN */
 
 .anime-card-info {
+  position: relative;
   min-width: 0;
-  padding: 12px 11px 13px;
+  padding: 13px 12px 16px;
   background: var(--card-background);
   color: var(--card-text);
 }
@@ -208,24 +202,26 @@
 .anime-card-title {
   display: -webkit-box;
   overflow: hidden;
-  margin: 0 0 7px;
+  margin: 0 0 9px;
   color: var(--card-text);
-  font-size: 13px;
+  font-size: 14px;
   font-weight: 850;
   line-height: 1.4;
+  overflow-wrap: anywhere;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-/* AÑO Y PUNTUACIÓN */
+/* METADATOS */
 
 .anime-card-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 6px 7px;
   color: var(--card-muted);
-  font-size: 10px;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
 .anime-card-meta span {
@@ -235,25 +231,26 @@
 
 .anime-card-meta span:not(:last-child)::after {
   content: "·";
-  margin-left: 5px;
+  margin-left: 7px;
   color: var(--card-accent);
 }
 
-/* TIPO DE ANIME */
+/* TIPO */
 
 .anime-card-type {
   display: inline-flex;
   align-items: center;
-  margin-top: 8px;
-  padding: 4px 9px;
-  border: 1px solid rgba(155, 92, 255, .2);
-  border-radius: 5px;
+  width: fit-content;
+  margin-top: 11px;
+  padding: 6px 10px;
+  border: 1px solid rgba(155, 92, 255, .24);
+  border-radius: 7px;
   background: rgba(155, 92, 255, .12);
-  color: #cbb0ff;
+  color: #d1b9ff;
   font-size: 9px;
-  font-weight: 750;
+  font-weight: 800;
   text-transform: uppercase;
-  letter-spacing: .5px;
+  letter-spacing: .55px;
 }
 
 /* GÉNEROS */
@@ -261,41 +258,43 @@
 .anime-card-genres {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 9px;
+  gap: 6px;
+  margin-top: 11px;
 }
 
 .anime-genre-tag {
   max-width: 100%;
   overflow: hidden;
-  padding: 3px 7px;
-  border: 1px solid rgba(155, 92, 255, .16);
-  border-radius: 5px;
-  background: rgba(155, 92, 255, .11);
+  padding: 4px 8px;
+  border: 1px solid rgba(155, 92, 255, .17);
+  border-radius: 6px;
+  background: rgba(155, 92, 255, .09);
   color: #cbb0ff;
-  font-size: 8px;
+  font-size: 9px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-/* ACCIONES */
+/* ACCIONES SECUNDARIAS */
 
 .anime-card-actions {
   display: flex;
-  gap: 7px;
-  margin-top: 11px;
+  align-items: center;
+  gap: 9px;
+  margin-top: 14px;
 }
 
 .anime-card-action {
-  min-height: 36px;
+  min-width: 0;
+  min-height: 39px;
   flex: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 8px;
-  border: 1px solid rgba(255, 255, 255, .1);
-  border-radius: 8px;
+  gap: 6px;
+  padding: 0 10px;
+  border: 1px solid rgba(255, 255, 255, .11);
+  border-radius: 9px;
   background: #1b1925;
   color: var(--card-text);
   font-size: 10px;
@@ -305,7 +304,7 @@
 }
 
 .anime-card-action:hover {
-  border-color: var(--purple);
+  border-color: var(--card-accent);
   background: rgba(155, 92, 255, .16);
   color: #fff;
 }
@@ -318,37 +317,115 @@
 
 .anime-card-action.primary:hover {
   background: linear-gradient(135deg, #a568ff, #7841d4);
-  box-shadow: 0 4px 15px rgba(155, 92, 255, .25);
+  box-shadow: 0 4px 15px rgba(155, 92, 255, .22);
 }
 
-/* BOTÓN DE PEDIDOS EN LA TARJETA */
+/* =========================================================
+   ZONA INFERIOR DE CONTROLES
+   Corazón, valoración y botón de agregar
+   ========================================================= */
+
+/* Corazón de favoritos */
+
+.card-favorite-button {
+  position: absolute;
+  left: 11px;
+  bottom: 11px;
+  z-index: 5;
+  width: 39px;
+  height: 39px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .13);
+  border-radius: 50%;
+  background: rgba(30, 25, 43, .96);
+  color: #c9c2d6;
+  font-size: 19px;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    transform .2s ease,
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease;
+}
+
+.card-favorite-button:hover {
+  transform: scale(1.07);
+  border-color: rgba(255, 100, 150, .5);
+  color: #ff7baf;
+}
+
+.card-favorite-button.active,
+.card-favorite-button.is-active,
+.card-favorite-button[aria-pressed="true"] {
+  border-color: rgba(255, 91, 145, .4);
+  background: rgba(105, 30, 65, .3);
+  color: #ff6eaa;
+}
+
+/* Valoración fuera de la portada */
+
+.card-rating-outside {
+  position: absolute;
+  left: 59px;
+  bottom: 11px;
+  z-index: 4;
+  min-height: 39px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #e8c978;
+  font-size: 12px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+/* Botón agregar */
 
 .card-add-button {
   position: absolute;
-  right: 9px;
-  bottom: 9px;
+  right: 11px;
+  bottom: 11px;
   z-index: 5;
-  width: 37px;
-  height: 37px;
-  display: flex;
+  width: 39px;
+  height: 39px;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, .22);
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 50%;
-  background: rgba(12, 9, 22, .88);
+  background: rgba(30, 25, 43, .97);
   color: #fff;
-  font-size: 21px;
+  font-size: 23px;
+  line-height: 1;
   cursor: pointer;
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  transition: .2s ease;
+  transition:
+    transform .2s ease,
+    border-color .2s ease,
+    background .2s ease;
 }
 
 .card-add-button:hover {
-  border-color: var(--purple-light);
-  background: var(--purple-dark);
-  color: white;
   transform: scale(1.08);
+  border-color: var(--card-accent);
+  background: #6330b5;
+  color: #fff;
+}
+
+/* Reservar espacio para los controles inferiores */
+
+.anime-card {
+  padding-bottom: 59px;
+}
+
+.anime-card-info {
+  padding-bottom: 15px;
 }
 
 /* CARRUSELES */
@@ -356,11 +433,11 @@
 .horizontal-track {
   display: flex;
   align-items: stretch;
-  gap: 13px;
+  gap: 16px;
   width: 100%;
   overflow-x: auto;
   overflow-y: hidden;
-  padding: 5px 2px 15px;
+  padding: 7px 3px 17px;
   scroll-behavior: smooth;
   scroll-snap-type: x mandatory;
   scrollbar-width: none;
@@ -372,24 +449,24 @@
 }
 
 .horizontal-track > .anime-card {
-  flex: 0 0 155px;
-  width: 155px;
+  flex: 0 0 165px;
+  width: 165px;
   scroll-snap-align: start;
 }
 
 .horizontal-track .anime-card-info {
-  padding: 10px 9px 12px;
+  padding: 12px 11px 15px;
 }
 
 .horizontal-track .anime-card-info h3,
 .horizontal-track .anime-card-title {
-  font-size: 11px;
+  font-size: 12px;
 }
 
 /* DESTACADOS */
 
 .anime-card.is-featured {
-  border-color: rgba(255, 202, 115, .3);
+  border-color: rgba(255, 202, 115, .32);
 }
 
 .anime-card.is-featured:hover {
@@ -399,7 +476,7 @@
     0 0 16px rgba(255, 202, 115, .08);
 }
 
-/* ESTADOS DE CARGA */
+/* CARGA */
 
 .anime-card.loading {
   pointer-events: none;
@@ -419,26 +496,21 @@
 
 .anime-card.loading .anime-card-title {
   width: 85%;
-  height: 12px;
+  height: 14px;
   border-radius: 5px;
   background: var(--surface-3);
 }
 
 .anime-card.loading .anime-card-meta {
   width: 55%;
-  height: 8px;
+  height: 9px;
   border-radius: 5px;
   background: var(--surface-3);
 }
 
 @keyframes anime-skeleton {
-  from {
-    background-position: 100% 0;
-  }
-
-  to {
-    background-position: -100% 0;
-  }
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
 }
 
 /* TABLET */
@@ -446,33 +518,44 @@
 @media (min-width: 600px) {
   .anime-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 24px 17px;
+    gap: 26px 19px;
   }
 
   .anime-card {
-    border-radius: 16px;
+    border-radius: 18px;
   }
 
   .anime-card-info {
-    padding: 13px 12px 15px;
+    padding: 15px 14px 17px;
   }
 
   .anime-card-info h3,
   .anime-card-title {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .anime-card-meta {
-    font-size: 10px;
+    font-size: 11px;
+  }
+
+  .card-favorite-button,
+  .card-add-button {
+    width: 41px;
+    height: 41px;
+  }
+
+  .card-rating-outside {
+    left: 64px;
+    min-height: 41px;
   }
 
   .horizontal-track {
-    gap: 16px;
+    gap: 18px;
   }
 
   .horizontal-track > .anime-card {
-    flex-basis: 180px;
-    width: 180px;
+    flex-basis: 185px;
+    width: 185px;
   }
 }
 
@@ -481,7 +564,7 @@
 @media (min-width: 950px) {
   .anime-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 28px 20px;
+    gap: 29px 22px;
   }
 
   .anime-card-image {
@@ -489,25 +572,25 @@
   }
 
   .anime-card-info {
-    padding: 14px;
+    padding: 16px;
   }
 
   .anime-card-info h3,
   .anime-card-title {
-    font-size: 14px;
+    font-size: 15px;
   }
 
   .anime-card-meta {
-    font-size: 11px;
+    font-size: 12px;
   }
 
   .horizontal-track {
-    gap: 18px;
+    gap: 20px;
   }
 
   .horizontal-track > .anime-card {
-    flex-basis: 200px;
-    width: 200px;
+    flex-basis: 205px;
+    width: 205px;
   }
 }
 
@@ -519,8 +602,8 @@
   }
 
   .horizontal-track > .anime-card {
-    flex-basis: 215px;
-    width: 215px;
+    flex-basis: 220px;
+    width: 220px;
   }
 }
 
@@ -528,29 +611,62 @@
 
 @media (max-width: 360px) {
   .anime-grid {
-    gap: 17px 9px;
+    gap: 19px 10px;
+  }
+
+  .anime-card {
+    border-radius: 14px;
   }
 
   .anime-card-info {
-    padding: 9px 8px 11px;
+    padding: 10px 9px 13px;
   }
 
   .anime-card-info h3,
   .anime-card-title {
-    font-size: 11px;
+    font-size: 12px;
+  }
+
+  .anime-card-meta {
+    font-size: 10px;
+    gap: 4px 5px;
   }
 
   .anime-badge {
     font-size: 7px;
   }
 
+  .card-favorite-button,
+  .card-add-button {
+    width: 35px;
+    height: 35px;
+  }
+
+  .card-favorite-button {
+    left: 8px;
+  }
+
+  .card-add-button {
+    right: 8px;
+  }
+
+  .card-rating-outside {
+    left: 49px;
+    min-height: 35px;
+    font-size: 11px;
+  }
+
+  .anime-card {
+    padding-bottom: 52px;
+  }
+
   .horizontal-track {
-    gap: 10px;
+    gap: 12px;
   }
 
   .horizontal-track > .anime-card {
-    flex-basis: 135px;
-    width: 135px;
+    flex-basis: 145px;
+    width: 145px;
   }
 }
 
@@ -561,6 +677,7 @@
   .anime-card-image img,
   .anime-card-action,
   .card-add-button,
+  .card-favorite-button,
   .horizontal-track {
     scroll-behavior: auto;
     transition: none;
