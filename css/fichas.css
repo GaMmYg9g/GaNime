@@ -1,0 +1,532 @@
+
+/* =========================================================
+   GANIME — FICHAS INDIVIDUALES DE ANIME
+   ========================================================= */
+
+/* CONTENEDOR PRINCIPAL */
+
+.anime-detail {
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+}
+
+.detail-cover {
+  position: relative;
+  min-height: 300px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  padding: 28px;
+  background:
+    linear-gradient(0deg, #100e1c 0%, rgba(16, 14, 28, .35) 70%),
+    linear-gradient(135deg, #37205c, #11101b);
+}
+
+.detail-cover-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 25%;
+  opacity: .42;
+  filter: blur(1px);
+}
+
+.detail-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    var(--surface) 0%,
+    rgba(21, 19, 35, .15) 85%
+  );
+}
+
+.detail-cover-content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+}
+
+.detail-poster {
+  flex: 0 0 125px;
+  width: 125px;
+  aspect-ratio: 3 / 4.25;
+  overflow: hidden;
+  border: 2px solid rgba(255, 255, 255, .3);
+  border-radius: 13px;
+  background: var(--surface-3);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, .5);
+}
+
+.detail-poster img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.detail-heading {
+  flex: 1;
+  min-width: 0;
+  padding-bottom: 4px;
+}
+
+.detail-heading h1 {
+  margin: 8px 0;
+  font-size: clamp(22px, 4vw, 36px);
+  font-weight: 900;
+  line-height: 1.15;
+  letter-spacing: -1px;
+}
+
+.detail-alternative-names {
+  margin-bottom: 10px;
+  color: var(--text-soft);
+  font-size: 11px;
+}
+
+.detail-type {
+  display: inline-flex;
+  padding: 5px 9px;
+  border: 1px solid rgba(189, 145, 255, .3);
+  border-radius: 6px;
+  background: rgba(155, 92, 255, .15);
+  color: var(--purple-light);
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+
+/* RESUMEN */
+
+.detail-overview {
+  padding: 25px 28px;
+}
+
+.detail-overview h2,
+.detail-section-title {
+  margin-bottom: 12px;
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.detail-description {
+  color: var(--text-soft);
+  font-size: 13px;
+  line-height: 1.9;
+  white-space: pre-line;
+}
+
+.detail-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 20px;
+}
+
+.detail-stat {
+  min-width: 90px;
+  flex: 1;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  background: var(--surface-2);
+}
+
+.detail-stat strong {
+  display: block;
+  margin-bottom: 3px;
+  color: var(--purple-light);
+  font-size: 17px;
+  font-weight: 850;
+}
+
+.detail-stat span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+/* GÉNEROS */
+
+.detail-genres {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 18px;
+}
+
+.detail-genre {
+  padding: 6px 11px;
+  border: 1px solid rgba(155, 92, 255, .22);
+  border-radius: 20px;
+  background: rgba(155, 92, 255, .1);
+  color: #d0b5ff;
+  font-size: 10px;
+  font-weight: 650;
+}
+
+/* BOTONES PRINCIPALES */
+
+.detail-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.detail-actions button,
+.detail-actions a {
+  min-height: 43px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 0 17px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 11px;
+  font-weight: 800;
+  transition: var(--transition);
+}
+
+.detail-actions .detail-primary {
+  border-color: transparent;
+  background: linear-gradient(110deg, var(--purple-dark), var(--purple));
+  color: white;
+}
+
+.detail-actions button:hover,
+.detail-actions a:hover {
+  border-color: var(--purple);
+  transform: translateY(-2px);
+}
+
+/* SECCIONES DE INFORMACIÓN */
+
+.detail-sections {
+  padding: 0 28px 28px;
+}
+
+.detail-section {
+  margin-top: 20px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: rgba(16, 14, 28, .65);
+}
+
+.detail-section summary {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 53px;
+  padding: 13px 16px;
+  color: var(--text);
+  cursor: pointer;
+  list-style: none;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.detail-section summary::-webkit-details-marker {
+  display: none;
+}
+
+.detail-section summary::after {
+  content: "+";
+  color: var(--purple-light);
+  font-size: 21px;
+  font-weight: 400;
+}
+
+.detail-section[open] summary::after {
+  content: "−";
+}
+
+.detail-section summary:hover {
+  background: rgba(155, 92, 255, .08);
+}
+
+.detail-section-content {
+  padding: 16px;
+  border-top: 1px solid var(--border);
+}
+
+/* TABLA DE INFORMACIÓN */
+
+.detail-info-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-info-item {
+  min-width: 0;
+  padding: 10px;
+  border-radius: 9px;
+  background: var(--surface-2);
+}
+
+.detail-info-item span {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 650;
+  text-transform: uppercase;
+}
+
+.detail-info-item strong {
+  display: block;
+  overflow-wrap: anywhere;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 750;
+}
+
+/* TEMPORADAS */
+
+.detail-season {
+  margin-bottom: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.detail-season:last-child {
+  margin-bottom: 0;
+}
+
+.detail-season-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+}
+
+.detail-season-header h3 {
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.detail-season-header span {
+  color: var(--purple-light);
+  font-size: 10px;
+}
+
+.detail-episodes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.detail-episode {
+  min-width: 40px;
+  padding: 7px 10px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font-size: 10px;
+  text-align: center;
+}
+
+/* DESCARGAS */
+
+.detail-download-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.detail-download-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.detail-download-info {
+  min-width: 0;
+}
+
+.detail-download-info strong {
+  display: block;
+  margin-bottom: 4px;
+  font-size: 11px;
+}
+
+.detail-download-info span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.detail-download-button {
+  flex: 0 0 auto;
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: var(--purple-dark);
+  color: white;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.detail-download-button:hover {
+  background: var(--purple);
+}
+
+/* SAGA Y RELACIONADOS */
+
+.detail-related {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-related-item {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+
+.detail-related-item img {
+  width: 100%;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+}
+
+.detail-related-item strong {
+  display: block;
+  padding: 9px;
+  font-size: 10px;
+}
+
+/* VALORACIÓN */
+
+.detail-rating {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid rgba(255, 215, 124, .18);
+  border-radius: 12px;
+  background: rgba(255, 215, 124, .05);
+}
+
+.detail-rating-score {
+  color: #ffd77c;
+  font-size: 30px;
+  font-weight: 900;
+}
+
+.detail-rating-info strong {
+  display: block;
+  color: var(--text);
+  font-size: 11px;
+}
+
+.detail-rating-info span {
+  color: var(--muted);
+  font-size: 9px;
+}
+
+/* MÓVILES */
+
+@media (max-width: 600px) {
+  .detail-cover {
+    min-height: 250px;
+    padding: 18px;
+  }
+
+  .detail-cover-content {
+    gap: 14px;
+  }
+
+  .detail-poster {
+    flex-basis: 105px;
+    width: 105px;
+  }
+
+  .detail-heading h1 {
+    font-size: 21px;
+  }
+
+  .detail-overview {
+    padding: 20px 18px;
+  }
+
+  .detail-sections {
+    padding: 0 18px 20px;
+  }
+
+  .detail-description {
+    font-size: 12px;
+  }
+
+  .detail-stat {
+    min-width: 75px;
+    padding: 9px;
+  }
+
+  .detail-stat strong {
+    font-size: 15px;
+  }
+
+  .detail-info-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .detail-actions button,
+  .detail-actions a {
+    flex: 1 1 100%;
+  }
+}
+
+/* MÓVILES MUY PEQUEÑOS */
+
+@media (max-width: 360px) {
+  .detail-cover {
+    padding: 14px;
+  }
+
+  .detail-poster {
+    flex-basis: 88px;
+    width: 88px;
+  }
+
+  .detail-heading h1 {
+    font-size: 18px;
+  }
+
+  .detail-overview,
+  .detail-sections {
+    padding-right: 14px;
+    padding-left: 14px;
+  }
+
+  .detail-related {
+    grid-template-columns: 1fr 1fr;
+  }
+}
