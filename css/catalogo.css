@@ -1477,3 +1477,14 @@
   outline: 2px solid var(--catalog-purple-light);
   outline-offset: 3px;
 }
+
+/* GANIME — Espaciado exclusivo de añadidos recientemente */
+#recent-list {
+  gap: 20px;
+}
+
+@media (max-width: 599px) {
+  #recent-list {
+    gap: 17px;
+  }
+}
