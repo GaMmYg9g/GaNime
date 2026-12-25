@@ -6,7 +6,7 @@
 // Caché automática, actualización y modo offline
 // =============================================
 
-const CACHE_NAME = "ganime-cache-v2";
+const CACHE_NAME = "ganime-cache-v3";
 const CACHE_PREFIX = "ganime-cache-";
 
 const APP_FILES = [
