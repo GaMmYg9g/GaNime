@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ============================================================
@@ -265,19 +264,19 @@ function getSagaName(anime) {
 
 function getSagaOrder(anime) {
   const order = Number(anime?.saga_order);
-  return Number.isFinite(order) && order > 0 ? order : Number.MAX_SAFE_INTEGER;
+
+  return Number.isFinite(order) && order > 0
+    ? order
+    : Number.MAX_SAFE_INTEGER;
 }
 
-function getRelatedAnime(anime) {
+function getSagaItems(anime) {
   const saga = normalize(getSagaName(anime));
 
   if (!saga) return [];
 
   return animes
-    .filter(item =>
-      String(item.id) !== String(anime.id) &&
-      normalize(getSagaName(item)) === saga
-    )
+    .filter(item => normalize(getSagaName(item)) === saga)
     .sort((a, b) => {
       const orderDifference = getSagaOrder(a) - getSagaOrder(b);
 
@@ -291,42 +290,67 @@ function getRelatedAnime(anime) {
 }
 
 function renderSagaSection(anime) {
-  const related = getRelatedAnime(anime);
+  const sagaItems = getSagaItems(anime);
 
-  if (!related.length) return "";
+  // No mostrar la sección si no hay otras entregas.
+  if (sagaItems.length <= 1) return "";
 
   return `
     <section class="anime-saga">
       <div class="anime-saga-heading">
         <div>
           <span class="eyebrow">UNIVERSO ANIME</span>
-          <h3>Continuaciones y relacionados</h3>
+          <h3>Más partes de esta saga</h3>
         </div>
-        <span class="anime-saga-count">${related.length} ${related.length === 1 ? "entrega" : "entregas"}</span>
+
+        <span class="anime-saga-count">
+          ${sagaItems.length} ${sagaItems.length === 1 ? "entrega" : "entregas"}
+        </span>
       </div>
 
       <div class="anime-saga-list">
-        ${related.map(item => {
+        ${sagaItems.map(item => {
+          const isCurrent = String(item.id) === String(anime.id);
           const image = getImage(item);
           const order = getSagaOrder(item);
+
           const orderLabel = order === Number.MAX_SAFE_INTEGER
             ? "Sin orden"
             : `Entrega ${order}`;
 
           return `
             <button
-              class="anime-saga-card"
+              class="anime-saga-card ${isCurrent ? "is-current" : ""}"
               type="button"
-              data-action="open-anime"
-              data-id="${escapeHTML(item.id)}"
-              aria-label="Abrir ${escapeHTML(item.titulo || "anime relacionado")}"
+              ${isCurrent ? 'aria-current="page" disabled' : `
+                data-action="open-anime"
+                data-id="${escapeHTML(item.id)}"
+              `}
+              aria-label="${isCurrent
+                ? `Estás viendo ${escapeHTML(item.titulo || "este anime")}`
+                : `Abrir ${escapeHTML(item.titulo || "anime relacionado")}`
+              }"
             >
               <span class="anime-saga-image">
                 ${image
-                  ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(item.titulo || "Portada")}" loading="lazy" decoding="async">`
+                  ? `<img
+                      src="${escapeHTML(image)}"
+                      alt="${escapeHTML(item.titulo || "Portada")}"
+                      loading="lazy"
+                      decoding="async"
+                    >`
                   : `<span class="image-placeholder">ア</span>`
                 }
-                <span class="anime-saga-order">${escapeHTML(orderLabel)}</span>
+
+                <span class="anime-saga-order">
+                  ${escapeHTML(orderLabel)}
+                </span>
+
+                ${isCurrent ? `
+                  <span class="anime-saga-current-label">
+                    Estás viendo
+                  </span>
+                ` : ""}
               </span>
 
               <span class="anime-saga-title">
@@ -771,6 +795,8 @@ function openAnime(id) {
   const seasons = Array.isArray(anime.seasons_data) ? anime.seasons_data : [];
   const downloads = Array.isArray(anime.downloads_data) ? anime.downloads_data : [];
 
+  const description = String(anime.descripcion || "").trim();
+
   const detailStyle = [
     colors.background ? `--anime-detail-bg:${colors.background}` : "",
     colors.text ? `--anime-detail-text:${colors.text}` : "",
@@ -813,14 +839,14 @@ function openAnime(id) {
           </div>
         ` : ""}
 
-        ${renderSagaSection(anime)}
-
-        ${anime.descripcion ? `
-          <div class="anime-description">
+        ${description ? `
+          <section class="anime-description">
             <h3>Sinopsis</h3>
-            <p>${escapeHTML(anime.descripcion)}</p>
-          </div>
+            <p>${escapeHTML(description)}</p>
+          </section>
         ` : ""}
+
+        ${renderSagaSection(anime)}
 
         ${anime.estudio ? `<p><strong>Estudio:</strong> ${escapeHTML(anime.estudio)}</p>` : ""}
         ${anime.creador ? `<p><strong>Creador:</strong> ${escapeHTML(anime.creador)}</p>` : ""}
