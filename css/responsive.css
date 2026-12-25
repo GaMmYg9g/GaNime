@@ -1,31 +1,49 @@
 
 /* =========================================================
    GANIME — DISEÑO RESPONSIVE
-   Móviles, tabletas y computadoras
+   Experiencia streaming en móviles, tabletas y computadoras
    ========================================================= */
 
-/* BASE RESPONSIVE */
+/* =========================================================
+   BASE RESPONSIVE
+   ========================================================= */
 
 html,
 body {
   width: 100%;
   max-width: 100%;
+  overflow-x: clip;
 }
 
 body {
+  min-width: 320px;
   padding-bottom: env(safe-area-inset-bottom);
 }
 
 main {
   width: 100%;
   max-width: 100%;
+  min-width: 0;
   overflow: hidden;
+}
+
+img {
+  max-width: 100%;
 }
 
 button,
 a,
-select {
+select,
+input,
+textarea {
   -webkit-tap-highlight-color: transparent;
+}
+
+.horizontal-track,
+.anime-grid,
+.catalog-section,
+.filters-section {
+  min-width: 0;
 }
 
 /* =========================================================
@@ -34,14 +52,21 @@ select {
 
 @media (max-width: 599px) {
 
+  /* ENCABEZADO */
+
   .main-header {
-    height: 62px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    height: 60px;
     padding: 0 4%;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   .brand {
     gap: 8px;
-    font-size: 21px;
+    font-size: 20px;
   }
 
   .brand-icon {
@@ -51,99 +76,139 @@ select {
   }
 
   .header-actions {
-    gap: 7px;
+    gap: 6px;
   }
 
   .icon-button {
-    width: 37px;
-    min-width: 37px;
-    height: 37px;
-    font-size: 19px;
+    width: 36px;
+    min-width: 36px;
+    height: 36px;
+    font-size: 18px;
   }
 
   .cart-button {
-    min-width: 57px;
-    height: 37px;
-    padding: 0 9px;
+    min-width: 55px;
+    height: 36px;
+    padding: 0 8px;
   }
 
+  /* PORTADA PRINCIPAL */
+
   .hero-section {
-    width: 92%;
-    min-height: 280px;
-    margin: 20px auto 35px;
-    padding: 28px 22px;
-    border-radius: 21px;
+    position: relative;
+    width: 94%;
+    min-height: 310px;
+    margin: 16px auto 32px;
+    padding: 28px 21px;
+    overflow: hidden;
+    border-radius: 17px;
   }
 
   .hero-content {
-    max-width: 90%;
+    position: relative;
+    z-index: 2;
+    max-width: 88%;
   }
 
   .hero-content h1 {
-    font-size: clamp(28px, 8vw, 37px);
+    font-size: clamp(28px, 8vw, 38px);
+    line-height: 1.08;
   }
 
   .hero-content p {
-    max-width: 280px;
+    max-width: 270px;
     font-size: 12px;
+    line-height: 1.7;
   }
 
   .hero-decoration {
-    right: -5%;
-    opacity: .6;
+    right: -8%;
+    opacity: .48;
   }
 
   .hero-symbol {
     font-size: 145px;
   }
 
+  /* CONTENIDO */
+
   .catalog-section,
   .filters-section {
     width: 92%;
-    margin-bottom: 34px;
+    margin-right: auto;
+    margin-bottom: 32px;
+    margin-left: auto;
   }
 
   .section-heading {
-    margin-bottom: 16px;
+    margin-bottom: 15px;
   }
 
   .section-heading h2 {
-    font-size: 21px;
+    font-size: 20px;
   }
+
+  .section-heading p {
+    font-size: 11px;
+  }
+
+  /* FILTROS */
 
   .filter-tools {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
   }
 
   .filter-tools select {
     width: 100%;
+    min-width: 0;
     font-size: 10px;
   }
+
+  /* CARRUSELES */
 
   .horizontal-track {
     gap: 12px;
     margin-right: -4%;
-    padding-right: 4%;
+    padding: 5px 4% 15px 2px;
     scroll-padding-left: 2px;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
   }
 
   .horizontal-track .anime-card {
+    flex: 0 0 145px;
     width: 145px;
+    scroll-snap-align: start;
   }
 
+  /* NAVEGACIÓN INFERIOR */
+
   .bottom-navigation {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
     min-height: 59px;
-    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+    padding: 7px 10px calc(8px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
+
+  /* PIE DE PÁGINA */
 
   .main-footer {
     flex-direction: column;
-    gap: 5px;
-    margin-top: 40px;
-    margin-bottom: 95px;
+    gap: 6px;
+    margin-top: 38px;
+    margin-bottom: 100px;
+    padding: 0 15px;
     text-align: center;
   }
+
+  /* NOTIFICACIONES */
 
   .toast-container {
     right: 12px;
@@ -154,20 +219,39 @@ select {
 
   .toast {
     width: fit-content;
+    max-width: 100%;
   }
+
+  /* CARRITO */
 
   .cart-dialog {
+    width: 100%;
     max-height: 85vh;
     padding: 22px 17px;
+    overflow-y: auto;
   }
 
+  /* MODALES */
+
   .modal {
+    align-items: center;
     padding: 10px;
   }
 
   .modal-dialog {
+    width: 100%;
+    max-width: 100%;
     max-height: 92vh;
-    border-radius: 18px;
+    overflow-y: auto;
+    border-radius: 17px;
+  }
+
+  /* BÚSQUEDA */
+
+  .search-section {
+    width: 92%;
+    margin-right: auto;
+    margin-left: auto;
   }
 }
 
@@ -183,7 +267,7 @@ select {
   }
 
   .hero-section {
-    min-height: 330px;
+    min-height: 340px;
     padding: 40px;
   }
 
@@ -191,21 +275,41 @@ select {
     max-width: 65%;
   }
 
+  .hero-content h1 {
+    font-size: clamp(35px, 5vw, 48px);
+  }
+
   .catalog-section,
   .filters-section {
     width: 92%;
   }
 
-  .bottom-navigation {
-    padding-bottom: calc(10px + env(safe-area-inset-bottom));
-  }
-
-  .main-footer {
-    margin-bottom: 95px;
+  .horizontal-track {
+    gap: 16px;
   }
 
   .horizontal-track .anime-card {
+    flex: 0 0 175px;
     width: 175px;
+  }
+
+  .bottom-navigation {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 100;
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+  }
+
+  .main-footer {
+    margin-bottom: 100px;
+  }
+
+  .modal-dialog {
+    max-width: 90%;
   }
 }
 
@@ -220,15 +324,36 @@ select {
   }
 
   .main-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
     height: 72px;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
   }
 
   .hero-section {
-    margin-top: 35px;
+    margin-top: 32px;
+  }
+
+  .hero-content {
+    max-width: 60%;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(40px, 4vw, 55px);
   }
 
   .search-section {
     width: min(92%, 850px);
+  }
+
+  .catalog-section,
+  .filters-section {
+    width: 92%;
+    max-width: 1500px;
+    margin-right: auto;
+    margin-left: auto;
   }
 
   .filter-tools {
@@ -240,7 +365,8 @@ select {
   }
 
   .horizontal-track {
-    gap: 20px;
+    gap: 19px;
+    padding-bottom: 18px;
   }
 
   .modal {
@@ -249,6 +375,14 @@ select {
 
   .modal-dialog {
     max-height: 88vh;
+  }
+
+  .bottom-navigation {
+    display: none;
+  }
+
+  .main-footer {
+    margin-bottom: 30px;
   }
 }
 
@@ -259,16 +393,36 @@ select {
 @media (min-width: 1400px) {
 
   .hero-section {
-    min-height: 390px;
+    min-height: 420px;
   }
 
   .hero-content h1 {
-    font-size: 52px;
+    font-size: 58px;
   }
 
   .catalog-section,
   .filters-section {
-    margin-bottom: 50px;
+    margin-bottom: 48px;
+  }
+
+  .horizontal-track {
+    gap: 22px;
+  }
+}
+
+/* =========================================================
+   PANTALLAS ULTRA GRANDES
+   ========================================================= */
+
+@media (min-width: 1800px) {
+
+  .catalog-section,
+  .filters-section {
+    max-width: 1650px;
+  }
+
+  .hero-section {
+    max-width: 1650px;
   }
 }
 
@@ -326,6 +480,10 @@ select {
   .icon-button {
     touch-action: manipulation;
   }
+
+  .anime-card:active {
+    transform: scale(.98);
+  }
 }
 
 /* =========================================================
@@ -342,5 +500,21 @@ select {
   .bottom-navigation {
     padding-left: max(10px, env(safe-area-inset-left));
     padding-right: max(10px, env(safe-area-inset-right));
+  }
+}
+
+/* =========================================================
+   ACCESIBILIDAD
+   ========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
 }
