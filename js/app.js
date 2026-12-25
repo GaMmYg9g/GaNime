@@ -299,8 +299,8 @@ function renderSagaSection(anime) {
     <section class="anime-saga">
       <div class="anime-saga-heading">
         <div>
-          <span class="eyebrow">UNIVERSO ANIME</span>
-          <h3>Más partes de esta saga</h3>
+          <span class="eyebrow">SAGA</span>
+          <h3>${escapeHTML(getSagaName(anime))}</h3>
         </div>
 
         <span class="anime-saga-count">
@@ -414,10 +414,7 @@ function isPublicationVisible(publication, now = Date.now()) {
   const publicationDate = getTimestamp(publication.fecha_publicacion);
   const endDate = getTimestamp(publication.fecha_fin);
 
-  // No mostrar antes de la fecha programada.
   if (publicationDate && publicationDate > now) return false;
-
-  // Ocultar cuando haya vencido.
   if (endDate && endDate < now) return false;
 
   return true;
@@ -531,10 +528,7 @@ function renderPublicationCard(publication) {
 
           <h3>${escapeHTML(title)}</h3>
 
-          ${summary
-            ? `<p>${escapeHTML(summary)}</p>`
-            : ""
-          }
+          ${summary ? `<p>${escapeHTML(summary)}</p>` : ""}
 
           <span class="publication-read-more">Leer más →</span>
         </div>
@@ -622,6 +616,7 @@ async function loadPublications() {
       : [];
 
     renderPublications();
+    openPublicationFromURL();
 
   } catch (error) {
     console.error("GaNime - Error cargando publicaciones:", error);
@@ -636,7 +631,28 @@ async function loadPublications() {
   }
 }
 
-function openPublication(id) {
+function getPublicationURL(publication) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("publicacion", publication.slug);
+  return url.href;
+}
+
+function openPublicationFromURL() {
+  const params = new URLSearchParams(window.location.search);
+  const slug = params.get("publicacion");
+
+  if (!slug) return;
+
+  const publication = publicaciones.find(
+    item => String(item.slug) === String(slug)
+  );
+
+  if (publication && isPublicationVisible(publication)) {
+    openPublication(publication.id, false);
+  }
+}
+
+function openPublication(id, updateURL = true) {
   const publication = publicaciones.find(
     item => String(item.id) === String(id)
   );
@@ -653,6 +669,11 @@ function openPublication(id) {
   const date = formatPublicationDate(getPublicationDate(publication));
   const startDate = formatPublicationDate(publication.fecha_inicio, true);
   const endDate = formatPublicationDate(publication.fecha_fin, true);
+
+  const content = escapeHTML(publication.contenido || "")
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .replace(/\n/g, "<br>");
 
   detail.innerHTML = `
     <div class="publication-detail">
@@ -710,8 +731,14 @@ function openPublication(id) {
         ` : ""}
 
         <div class="publication-detail-body">
-          ${escapeHTML(publication.contenido || "")}
+          ${content}
         </div>
+
+        <button class="secondary-button publication-share-button"
+          type="button" data-action="share-publication"
+          data-id="${escapeHTML(publication.id)}">
+          Compartir publicación
+        </button>
 
       </div>
     </div>
@@ -720,27 +747,67 @@ function openPublication(id) {
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
   document.body.classList.add("modal-open");
+
+  if (updateURL && publication.slug) {
+    const url = getPublicationURL(publication);
+    window.history.pushState(
+      { publication: publication.slug },
+      "",
+      url
+    );
+  }
 }
 
-function closePublication() {
+async function sharePublication(id) {
+  const publication = publicaciones.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!publication) return;
+
+  const url = getPublicationURL(publication);
+  const shareData = {
+    title: publication.titulo || "GaNime",
+    text: publication.resumen || publication.titulo || "Mira esta publicación de GaNime.",
+    url
+  };
+
+  try {
+    if (navigator.share) {
+      await navigator.share(shareData);
+      return;
+    }
+
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+      showToast("Enlace copiado. Ya puedes compartirlo.");
+      return;
+    }
+
+    window.prompt("Copia este enlace para compartir:", url);
+  } catch (error) {
+    if (error?.name !== "AbortError") {
+      console.error("GaNime - Error compartiendo publicación:", error);
+      showToast("No se pudo compartir la publicación.");
+    }
+  }
+}
+
+function closePublication(updateURL = true) {
   const modal = $("#publication-modal");
   if (!modal) return;
 
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
 
-  const animeOpen = $("#anime-modal") &&
-    !$("#anime-modal").classList.contains("hidden");
+  if (updateURL && new URLSearchParams(window.location.search).has("publicacion")) {
+    const url = new URL(window.location.href);
+    url.searchParams.delete("publicacion");
 
-  const cartOpen = $("#cart-modal") &&
-    !$("#cart-modal").classList.contains("hidden");
+    window.history.pushState({}, "", url);
+  }
 
-  const publicationOpen = !modal.classList.contains("hidden");
-
-  document.body.classList.toggle(
-    "modal-open",
-    Boolean(animeOpen || cartOpen || publicationOpen)
-  );
+  updateModalState();
 }
 
 // ============================================================
@@ -1774,6 +1841,26 @@ function bindEvents() {
       case "open-publication":
         openPublication(id);
         break;
+
+      case "share-publication":
+        sharePublication(id);
+        break;
+    }
+  });
+
+  window.addEventListener("popstate", () => {
+    const slug = new URLSearchParams(window.location.search).get("publicacion");
+
+    if (slug) {
+      const publication = publicaciones.find(
+        item => String(item.slug) === String(slug)
+      );
+
+      if (publication) {
+        openPublication(publication.id, false);
+      }
+    } else {
+      closePublication(false);
     }
   });
 
@@ -1803,8 +1890,6 @@ async function initializeApp() {
 
   renderCart();
 
-  // Las consultas son independientes.
-  // Un error en publicaciones no impide cargar los animes.
   await Promise.allSettled([
     loadAnimes(),
     loadPublications()
