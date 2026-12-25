@@ -576,8 +576,56 @@ function renderPublicationCard(publication) {
 }
 
 // ============================================================
-// CARRUSEL DE PUBLICACIONES
+// CARRUSEL DE BIENVENIDA Y PUBLICACIONES
 // ============================================================
+
+function getVisiblePublications() {
+  return sortPublications(
+    publicaciones.filter(item => isPublicationVisible(item))
+  );
+}
+
+function getCarouselItems() {
+  return [
+    { kind: "welcome", id: "ganime-welcome" },
+    ...getVisiblePublications().map(publication => ({
+      kind: "publication",
+      publication
+    }))
+  ];
+}
+
+function renderWelcomeSlide(index) {
+  return `
+    <article
+      class="ganime-carousel-slide ganime-carousel-welcome-slide ${index === carouselIndex ? "active" : ""}"
+      data-carousel-slide="${index}"
+      aria-hidden="${index !== carouselIndex}"
+      style="flex:0 0 100%;"
+    >
+      <div class="ganime-carousel-image ganime-carousel-image-placeholder ganime-carousel-welcome-art">
+        <span class="ganime-carousel-welcome-mark">GANIME</span>
+        <span class="ganime-carousel-welcome-submark">ANIME UNIVERSE</span>
+      </div>
+
+      <div class="ganime-carousel-content">
+        <span class="ganime-carousel-type">
+          BIENVENIDO A GANIME
+        </span>
+
+        <h2 class="ganime-carousel-title">
+          Bienvenido a GaNime
+        </h2>
+
+        <p class="ganime-carousel-summary">
+          Tu anime te está esperando. Explora el catálogo,
+          descubre nuevas historias y encuentra tu próximo
+          anime favorito.
+        </p>
+      </div>
+    </article>
+  `;
+}
 
 function renderCarouselSlide(publication, index) {
   const image = safeImage(publication.imagen_url);
@@ -593,19 +641,18 @@ function renderCarouselSlide(publication, index) {
       aria-hidden="${index !== carouselIndex}"
       style="flex:0 0 100%;"
     >
-      ${image ? `
-        <img
-          class="ganime-carousel-image"
-          src="${escapeHTML(image)}"
-          alt="${escapeHTML(title)}"
-          ${index === 0 ? 'fetchpriority="high"' : 'loading="lazy"'}
-          decoding="async"
-        >
-      ` : `
-        <div class="ganime-carousel-image ganime-carousel-image-placeholder">
-          GANIME
-        </div>
-      `}
+      <div class="ganime-carousel-image ${image ? "" : "ganime-carousel-image-placeholder"}">
+        ${image ? `
+          <img
+            src="${escapeHTML(image)}"
+            alt="${escapeHTML(title)}"
+            loading="lazy"
+            decoding="async"
+          >
+        ` : `
+          <span>GANIME</span>
+        `}
+      </div>
 
       <div class="ganime-carousel-content">
         <span class="ganime-carousel-type">
@@ -642,16 +689,22 @@ function renderCarouselIndicators(items) {
   if (items.length <= 1) return "";
 
   return `
-    <div class="ganime-carousel-indicators" aria-label="Seleccionar publicación">
-      ${items.map((publication, index) => `
-        <button
-          class="ganime-carousel-indicator ${index === carouselIndex ? "active" : ""}"
-          type="button"
-          data-carousel-go="${index}"
-          aria-label="Mostrar publicación ${index + 1}"
-          aria-current="${index === carouselIndex ? "true" : "false"}"
-        ></button>
-      `).join("")}
+    <div class="ganime-carousel-indicators" aria-label="Seleccionar contenido">
+      ${items.map((item, index) => {
+        const label = item.kind === "welcome"
+          ? "Mostrar bienvenida"
+          : `Mostrar publicación ${index}`;
+
+        return `
+          <button
+            class="ganime-carousel-indicator ${index === carouselIndex ? "active" : ""}"
+            type="button"
+            data-carousel-go="${index}"
+            aria-label="${label}"
+            aria-current="${index === carouselIndex ? "true" : "false"}"
+          ></button>
+        `;
+      }).join("")}
     </div>
   `;
 }
@@ -659,61 +712,70 @@ function renderCarouselIndicators(items) {
 function renderPublications() {
   const container = ensurePublicationsContainer();
 
-  const visible = sortPublications(
-    publicaciones.filter(item => isPublicationVisible(item))
-  );
+  const visible = getVisiblePublications();
+  const items = getCarouselItems();
 
   stopCarousel();
 
-  if (!visible.length) {
-    container.innerHTML = "";
-    container.classList.add("hidden");
-    hideLegacyWelcome();
-    return;
-  }
+  // Cada carga comienza por la bienvenida.
+  carouselIndex = 0;
 
-  carouselIndex = Math.min(carouselIndex, visible.length - 1);
-
+  // Ocultar el mensaje antiguo del hero, no el nuevo.
   hideLegacyWelcome();
 
-  container.className = "ganime-welcome-carousel";
+  // Mantener las clases originales de la sección.
+  container.classList.add("ganime-welcome-carousel");
+  container.classList.remove("hidden");
+
   container.innerHTML = `
-    <div class="ganime-carousel-track" id="ganime-carousel-track">
-      ${visible.map(renderCarouselSlide).join("")}
+    <div
+      class="ganime-carousel-track"
+      id="ganime-carousel-track"
+      style="
+        display:flex;
+        width:100%;
+        transition:transform 700ms cubic-bezier(.22,.61,.36,1);
+        will-change:transform;
+      "
+    >
+      ${renderWelcomeSlide(0)}
+
+      ${visible.map((publication, index) =>
+        renderCarouselSlide(publication, index + 1)
+      ).join("")}
     </div>
 
-    ${visible.length > 1 ? `
+    ${items.length > 1 ? `
       <div class="ganime-carousel-controls">
         <button
           class="ganime-carousel-arrow ganime-carousel-prev"
           type="button"
           data-carousel-prev
-          aria-label="Publicación anterior"
+          aria-label="Contenido anterior"
         >‹</button>
 
         <button
           class="ganime-carousel-arrow ganime-carousel-next"
           type="button"
           data-carousel-next
-          aria-label="Publicación siguiente"
+          aria-label="Contenido siguiente"
         >›</button>
       </div>
     ` : ""}
 
-    ${renderCarouselIndicators(visible)}
+    ${renderCarouselIndicators(items)}
 
-    ${visible.length > 1 ? `
+    ${items.length > 1 ? `
       <div class="ganime-carousel-progress">
         <span class="ganime-carousel-progress-bar"></span>
       </div>
     ` : ""}
   `;
 
-  container.classList.remove("hidden");
-
   updateCarouselPosition(false);
 
-  if (visible.length > 1) {
+  // Solo activar el cambio automático si hay más de una diapositiva.
+  if (items.length > 1) {
     startCarousel();
   }
 }
@@ -754,20 +816,22 @@ function updateCarouselPosition(restartTimer = true) {
 }
 
 function changeCarouselSlide(direction) {
-  const total = publicaciones.filter(item => isPublicationVisible(item)).length;
+  const total = getCarouselItems().length;
 
   if (total <= 1) return;
 
   carouselIndex = (carouselIndex + direction + total) % total;
+
   updateCarouselPosition(true);
 }
 
 function goToCarouselSlide(index) {
-  const total = publicaciones.filter(item => isPublicationVisible(item)).length;
+  const total = getCarouselItems().length;
 
   if (!Number.isInteger(index) || index < 0 || index >= total) return;
 
   carouselIndex = index;
+
   updateCarouselPosition(true);
 }
 
@@ -781,14 +845,9 @@ function stopCarousel() {
 function startCarousel() {
   stopCarousel();
 
-  const visible = publicaciones.filter(item => isPublicationVisible(item));
+  const total = getCarouselItems().length;
 
-  if (visible.length <= 1) return;
-
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-    return;
-  }
-
+  if (total <= 1) return;
   if (document.hidden) return;
 
   carouselTimer = window.setInterval(() => {
@@ -835,14 +894,9 @@ async function loadPublications() {
     console.error("GaNime - Error cargando publicaciones:", error);
 
     publicaciones = [];
-    stopCarousel();
 
-    const container = $("#publications-section");
-
-    if (container) {
-      container.innerHTML = "";
-      container.classList.add("hidden");
-    }
+    // Aunque falle la consulta, la bienvenida permanece visible.
+    renderPublications();
   }
 }
 
