@@ -1,13 +1,13 @@
 
 "use strict";
 
-// =============================================
-// GaNime - SERVICE WORKER
-// Caché automática, actualización y modo offline
-// =============================================
+// ======================================================
+// GANIME — SERVICE WORKER
+// Actualización automática + limpieza de caché + offline
+// ======================================================
 
-const CACHE_NAME = "ganime-cache-v3";
 const CACHE_PREFIX = "ganime-cache-";
+const CACHE_NAME = "ganime-cache-v3";
 
 const APP_FILES = [
   "./",
@@ -26,59 +26,78 @@ const APP_FILES = [
   "./js/app.js"
 ];
 
-// =============================================
+// ======================================================
 // INSTALACIÓN
-// =============================================
+// ======================================================
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(async (cache) => {
-        await Promise.all(
-          APP_FILES.map(async (file) => {
-            try {
-              const response = await fetch(file, {
-                cache: "reload"
-              });
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
 
-              if (response.ok) {
-                await cache.put(file, response);
-              }
-            } catch (error) {
-              console.warn(
-                "GaNime: no se pudo guardar en caché:",
-                file
-              );
+      // Guardar los archivos disponibles sin bloquear
+      // toda la instalación si alguno falla.
+      await Promise.all(
+        APP_FILES.map(async (file) => {
+          try {
+            const response = await fetch(file, {
+              cache: "reload"
+            });
+
+            if (response.ok) {
+              await cache.put(file, response);
             }
-          })
-        );
-      })
-      .then(() => self.skipWaiting())
+          } catch (error) {
+            console.warn(
+              "GaNime: archivo pendiente de caché:",
+              file
+            );
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
 });
 
-// =============================================
-// ACTIVACIÓN
-// =============================================
+// ======================================================
+// ACTIVACIÓN Y LIMPIEZA AUTOMÁTICA
+// ======================================================
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((cacheNames) => {
-        return Promise.all(
-          cacheNames
-            .filter((name) => name.startsWith(CACHE_PREFIX))
-            .filter((name) => name !== CACHE_NAME)
-            .map((name) => caches.delete(name))
-        );
-      })
-      .then(() => self.clients.claim())
+    (async () => {
+      const cacheNames = await caches.keys();
+
+      await Promise.all(
+        cacheNames
+          .filter((name) => name.startsWith(CACHE_PREFIX))
+          .filter((name) => name !== CACHE_NAME)
+          .map((name) => caches.delete(name))
+      );
+
+      await self.clients.claim();
+    })()
   );
 });
 
-// =============================================
+// ======================================================
+// ACTUALIZACIÓN DE ARCHIVOS
+// ======================================================
+
+async function updateCache(request, response) {
+  if (!response || !response.ok || response.type === "opaque") {
+    return;
+  }
+
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response.clone());
+}
+
+// ======================================================
 // SOLICITUDES
-// =============================================
+// ======================================================
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -87,84 +106,68 @@ self.addEventListener("fetch", (event) => {
 
   const url = new URL(request.url);
 
-  // No interceptar servicios externos ni Supabase
+  // No interceptar servicios externos ni Supabase.
   if (url.origin !== self.location.origin) return;
 
-  // ---------------------------------------------
-  // NAVEGACIÓN
-  // Siempre intenta obtener la versión actual.
-  // Si no hay conexión, utiliza la versión guardada.
-  // ---------------------------------------------
+  event.respondWith(
+    (async () => {
+      const isNavigation = request.mode === "navigate";
 
-  if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request, {
-        cache: "no-cache"
-      })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
+      // ------------------------------------------------
+      // HTML: SIEMPRE INTENTAR RED PRIMERO
+      // ------------------------------------------------
 
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put("./index.html", copy);
-            });
+      if (isNavigation) {
+        try {
+          const response = await fetch(request, {
+            cache: "no-cache"
+          });
+
+          if (response.ok) {
+            await updateCache("./index.html", response);
           }
 
           return response;
-        })
-        .catch(async () => {
+        } catch (error) {
           return (
             await caches.match(request) ||
             await caches.match("./index.html") ||
             Response.error()
           );
-        })
-    );
-
-    return;
-  }
-
-  // ---------------------------------------------
-  // ARCHIVOS LOCALES
-  // Estrategia: caché primero y actualización
-  // desde internet en segundo plano.
-  // ---------------------------------------------
-
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      const networkUpdate = fetch(request, {
-        cache: "no-cache"
-      })
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, copy);
-            });
-          }
-
-          return response;
-        })
-        .catch(() => null);
-
-      if (cachedResponse) {
-        event.waitUntil(networkUpdate);
-        return cachedResponse;
+        }
       }
 
-      return networkUpdate.then((response) => {
-        return response || Response.error();
-      });
-    })
+      // ------------------------------------------------
+      // CSS, JS, IMÁGENES Y DEMÁS ARCHIVOS LOCALES
+      // RED PRIMERO, CACHÉ COMO RESPALDO
+      // ------------------------------------------------
+
+      try {
+        const response = await fetch(request, {
+          cache: "no-cache"
+        });
+
+        if (response.ok) {
+          await updateCache(request, response);
+        }
+
+        return response;
+      } catch (error) {
+        const cached = await caches.match(request);
+
+        if (cached) {
+          return cached;
+        }
+
+        return Response.error();
+      }
+    })()
   );
 });
 
-// =============================================
-// MENSAJES
-// Permite solicitar la activación inmediata
-// de una nueva versión.
-// =============================================
+// ======================================================
+// ACTIVACIÓN MANUAL DESDE LA APLICACIÓN
+// ======================================================
 
 self.addEventListener("message", (event) => {
   if (event.data === "SKIP_WAITING") {
