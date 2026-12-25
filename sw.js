@@ -3,10 +3,11 @@
 
 // =============================================
 // GaNime - SERVICE WORKER
-// Caché automática y funcionamiento offline
+// Caché automática, actualización y modo offline
 // =============================================
 
-const CACHE_NAME = "ganime-cache";
+const CACHE_NAME = "ganime-cache-v2";
+const CACHE_PREFIX = "ganime-cache-";
 
 const APP_FILES = [
   "./",
@@ -32,7 +33,26 @@ const APP_FILES = [
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_FILES))
+      .then(async (cache) => {
+        await Promise.all(
+          APP_FILES.map(async (file) => {
+            try {
+              const response = await fetch(file, {
+                cache: "reload"
+              });
+
+              if (response.ok) {
+                await cache.put(file, response);
+              }
+            } catch (error) {
+              console.warn(
+                "GaNime: no se pudo guardar en caché:",
+                file
+              );
+            }
+          })
+        );
+      })
       .then(() => self.skipWaiting())
   );
 });
@@ -47,8 +67,7 @@ self.addEventListener("activate", (event) => {
       .then((cacheNames) => {
         return Promise.all(
           cacheNames
-            .filter((name) => name.startsWith("ganime-cache-") ||
-                              name === "ganime-cache")
+            .filter((name) => name.startsWith(CACHE_PREFIX))
             .filter((name) => name !== CACHE_NAME)
             .map((name) => caches.delete(name))
         );
@@ -64,7 +83,6 @@ self.addEventListener("activate", (event) => {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
-  // Solo solicitudes GET
   if (request.method !== "GET") return;
 
   const url = new URL(request.url);
@@ -72,10 +90,17 @@ self.addEventListener("fetch", (event) => {
   // No interceptar servicios externos ni Supabase
   if (url.origin !== self.location.origin) return;
 
-  // Navegación: intentar red y recurrir a la caché
+  // ---------------------------------------------
+  // NAVEGACIÓN
+  // Siempre intenta obtener la versión actual.
+  // Si no hay conexión, utiliza la versión guardada.
+  // ---------------------------------------------
+
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
+      fetch(request, {
+        cache: "no-cache"
+      })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -90,7 +115,8 @@ self.addEventListener("fetch", (event) => {
         .catch(async () => {
           return (
             await caches.match(request) ||
-            await caches.match("./index.html")
+            await caches.match("./index.html") ||
+            Response.error()
           );
         })
     );
@@ -98,10 +124,17 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  // Archivos locales: caché inmediata y actualización
+  // ---------------------------------------------
+  // ARCHIVOS LOCALES
+  // Estrategia: caché primero y actualización
+  // desde internet en segundo plano.
+  // ---------------------------------------------
+
   event.respondWith(
     caches.match(request).then((cachedResponse) => {
-      const networkResponse = fetch(request)
+      const networkUpdate = fetch(request, {
+        cache: "no-cache"
+      })
         .then((response) => {
           if (response && response.ok) {
             const copy = response.clone();
@@ -112,9 +145,29 @@ self.addEventListener("fetch", (event) => {
           }
 
           return response;
-        });
+        })
+        .catch(() => null);
 
-      return cachedResponse || networkResponse;
+      if (cachedResponse) {
+        event.waitUntil(networkUpdate);
+        return cachedResponse;
+      }
+
+      return networkUpdate.then((response) => {
+        return response || Response.error();
+      });
     })
   );
+});
+
+// =============================================
+// MENSAJES
+// Permite solicitar la activación inmediata
+// de una nueva versión.
+// =============================================
+
+self.addEventListener("message", (event) => {
+  if (event.data === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
 });
