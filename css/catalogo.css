@@ -684,3 +684,87 @@
     animation: none;
   }
 }
+
+
+/* =========================================================
+   GANIME — AJUSTE FINAL DE TARJETAS
+   ========================================================= */
+
+/* Tarjetas más anchas en los carruseles */
+.horizontal-track > .anime-card {
+  flex: 0 0 185px;
+  width: 185px;
+}
+
+/* Ocultar la puntuación duplicada de la fila inferior */
+.anime-card-actions .card-rating-outside {
+  display: none !important;
+}
+
+/* Fila inferior: únicamente corazón y botón + */
+.anime-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 10px 13px 13px;
+  padding-top: 10px;
+}
+
+/* Corazón */
+.anime-card-actions .card-favorite-button {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+/* Botón agregar */
+.anime-card-actions .card-add-button {
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+}
+
+/* Puntuación única: sobre la portada */
+.anime-card-image .anime-rating {
+  color: #ffd76a !important;
+  border-color: rgba(255, 215, 106, .42);
+  background: rgba(15, 11, 22, .92);
+  font-size: 12px;
+  font-weight: 900;
+}
+
+/* Más espacio en tarjetas */
+.anime-card-info {
+  padding: 15px 14px 5px;
+}
+
+/* Móviles */
+@media (max-width: 600px) {
+  .horizontal-track > .anime-card {
+    flex-basis: 180px;
+    width: 180px;
+  }
+
+  .anime-card-actions {
+    margin: 9px 12px 12px;
+    gap: 12px;
+  }
+}
+
+/* Móviles pequeños */
+@media (max-width: 360px) {
+  .horizontal-track > .anime-card {
+    flex-basis: 165px;
+    width: 165px;
+  }
+
+  .anime-card-actions .card-favorite-button,
+  .anime-card-actions .card-add-button {
+    flex-basis: 37px;
+    width: 37px;
+    height: 37px;
+  }
+}
