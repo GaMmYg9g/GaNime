@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ============================================================
@@ -18,6 +19,8 @@ const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector
 
 let animes = [];
 let filteredAnimes = [];
+let publicaciones = [];
+
 let currentType = "todos";
 let currentPage = 1;
 
@@ -272,15 +275,14 @@ function getSagaOrder(anime) {
 
 function getSagaItems(anime) {
   const saga = normalize(getSagaName(anime));
-
   if (!saga) return [];
 
   return animes
     .filter(item => normalize(getSagaName(item)) === saga)
     .sort((a, b) => {
-      const orderDifference = getSagaOrder(a) - getSagaOrder(b);
+      const difference = getSagaOrder(a) - getSagaOrder(b);
 
-      if (orderDifference !== 0) return orderDifference;
+      if (difference !== 0) return difference;
 
       return String(a.titulo || "").localeCompare(
         String(b.titulo || ""),
@@ -291,8 +293,6 @@ function getSagaItems(anime) {
 
 function renderSagaSection(anime) {
   const sagaItems = getSagaItems(anime);
-
-  // No mostrar la sección si no hay otras entregas.
   if (sagaItems.length <= 1) return "";
 
   return `
@@ -333,23 +333,16 @@ function renderSagaSection(anime) {
             >
               <span class="anime-saga-image">
                 ${image
-                  ? `<img
-                      src="${escapeHTML(image)}"
+                  ? `<img src="${escapeHTML(image)}"
                       alt="${escapeHTML(item.titulo || "Portada")}"
-                      loading="lazy"
-                      decoding="async"
-                    >`
+                      loading="lazy" decoding="async">`
                   : `<span class="image-placeholder">ア</span>`
                 }
 
-                <span class="anime-saga-order">
-                  ${escapeHTML(orderLabel)}
-                </span>
+                <span class="anime-saga-order">${escapeHTML(orderLabel)}</span>
 
                 ${isCurrent ? `
-                  <span class="anime-saga-current-label">
-                    Estás viendo
-                  </span>
+                  <span class="anime-saga-current-label">Estás viendo</span>
                 ` : ""}
               </span>
 
@@ -366,6 +359,388 @@ function renderSagaSection(anime) {
       </div>
     </section>
   `;
+}
+
+// ============================================================
+// EVENTOS, INFORMACIÓN Y NOTICIAS
+// ============================================================
+
+const PUBLICATION_TYPES = {
+  evento: {
+    label: "Eventos",
+    singular: "Evento",
+    description: "Próximos eventos y actividades de GaNime."
+  },
+  informacion: {
+    label: "Información",
+    singular: "Información",
+    description: "Avisos y comunicados importantes."
+  },
+  noticia: {
+    label: "Noticias",
+    singular: "Noticia",
+    description: "Novedades del mundo del anime."
+  }
+};
+
+function formatPublicationDate(value, includeTime = false) {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "";
+
+  return new Intl.DateTimeFormat("es", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    ...(includeTime ? {
+      hour: "2-digit",
+      minute: "2-digit"
+    } : {})
+  }).format(date);
+}
+
+function getPublicationDate(publication) {
+  if (publication.tipo === "evento" && publication.fecha_inicio) {
+    return publication.fecha_inicio;
+  }
+
+  return publication.fecha_publicacion || publication.created_at;
+}
+
+function isPublicationVisible(publication, now = Date.now()) {
+  if (!publication || publication.publicado !== true) return false;
+
+  const publicationDate = getTimestamp(publication.fecha_publicacion);
+  const endDate = getTimestamp(publication.fecha_fin);
+
+  // No mostrar antes de la fecha programada.
+  if (publicationDate && publicationDate > now) return false;
+
+  // Ocultar cuando haya vencido.
+  if (endDate && endDate < now) return false;
+
+  return true;
+}
+
+function sortPublications(items) {
+  return [...items].sort((a, b) => {
+    if (Boolean(a.destacado) !== Boolean(b.destacado)) {
+      return a.destacado ? -1 : 1;
+    }
+
+    const dateA = getTimestamp(getPublicationDate(a));
+    const dateB = getTimestamp(getPublicationDate(b));
+
+    return dateB - dateA;
+  });
+}
+
+function ensurePublicationsContainer() {
+  let container = $("#publications-section");
+
+  if (container) return container;
+
+  container = document.createElement("section");
+  container.id = "publications-section";
+  container.className = "publications-section";
+
+  const catalog = $("#catalog-section");
+
+  if (catalog?.parentElement) {
+    catalog.parentElement.insertBefore(container, catalog);
+  } else {
+    const main = $("main") || document.body;
+    main.appendChild(container);
+  }
+
+  return container;
+}
+
+function ensurePublicationModal() {
+  let modal = $("#publication-modal");
+
+  if (modal) return modal;
+
+  modal = document.createElement("div");
+  modal.id = "publication-modal";
+  modal.className = "publication-modal hidden";
+  modal.setAttribute("aria-hidden", "true");
+
+  modal.innerHTML = `
+    <div class="publication-modal-backdrop" data-close-publication></div>
+
+    <article class="publication-modal-dialog" role="dialog"
+      aria-modal="true" aria-labelledby="publication-detail-title">
+
+      <button class="publication-modal-close"
+        type="button" data-close-publication
+        aria-label="Cerrar">×</button>
+
+      <div id="publication-detail"></div>
+    </article>
+  `;
+
+  document.body.appendChild(modal);
+
+  $$("[data-close-publication]", modal).forEach(button => {
+    button.addEventListener("click", closePublication);
+  });
+
+  return modal;
+}
+
+function renderPublicationCard(publication) {
+  const image = safeImage(publication.imagen_url);
+  const type = PUBLICATION_TYPES[publication.tipo];
+  const date = formatPublicationDate(getPublicationDate(publication));
+  const title = publication.titulo || "Sin título";
+  const summary = publication.resumen || "";
+
+  return `
+    <article class="publication-card
+      ${publication.destacado ? "is-featured" : ""}
+      publication-${escapeHTML(publication.tipo)}"
+      data-publication-id="${escapeHTML(publication.id)}">
+
+      <button class="publication-card-button"
+        type="button"
+        data-action="open-publication"
+        data-id="${escapeHTML(publication.id)}"
+        aria-label="Leer ${escapeHTML(title)}">
+
+        <div class="publication-card-image">
+          ${image
+            ? `<img src="${escapeHTML(image)}"
+                alt="${escapeHTML(title)}"
+                loading="lazy" decoding="async">`
+            : `<div class="publication-image-placeholder">GANIME</div>`
+          }
+
+          <span class="publication-type-label">
+            ${escapeHTML(type?.singular || "Publicación")}
+          </span>
+
+          ${publication.destacado
+            ? `<span class="publication-featured-label">DESTACADO</span>`
+            : ""}
+        </div>
+
+        <div class="publication-card-content">
+          ${date ? `<span class="publication-card-date">${escapeHTML(date)}</span>` : ""}
+
+          <h3>${escapeHTML(title)}</h3>
+
+          ${summary
+            ? `<p>${escapeHTML(summary)}</p>`
+            : ""
+          }
+
+          <span class="publication-read-more">Leer más →</span>
+        </div>
+      </button>
+    </article>
+  `;
+}
+
+function renderPublicationSection(type, items) {
+  const config = PUBLICATION_TYPES[type];
+  const sectionItems = sortPublications(
+    items.filter(item => item.tipo === type)
+  );
+
+  if (!sectionItems.length) return "";
+
+  return `
+    <section class="publication-group publication-group-${type}">
+      <div class="publication-group-heading">
+        <div>
+          <span class="eyebrow">GANIME</span>
+          <h2>${escapeHTML(config.label)}</h2>
+          <p>${escapeHTML(config.description)}</p>
+        </div>
+
+        <span class="publication-group-count">
+          ${sectionItems.length}
+        </span>
+      </div>
+
+      <div class="publication-grid">
+        ${sectionItems.map(renderPublicationCard).join("")}
+      </div>
+    </section>
+  `;
+}
+
+function renderPublications() {
+  const container = ensurePublicationsContainer();
+  const visible = sortPublications(
+    publicaciones.filter(item => isPublicationVisible(item))
+  );
+
+  if (!visible.length) {
+    container.innerHTML = "";
+    container.classList.add("hidden");
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="publications-inner">
+      <div class="publications-main-heading">
+        <span class="eyebrow">DESCUBRE LO NUEVO</span>
+        <h2>Novedades de GaNime</h2>
+        <p>Eventos, información y noticias para nuestra comunidad.</p>
+      </div>
+
+      ${renderPublicationSection("evento", visible)}
+      ${renderPublicationSection("informacion", visible)}
+      ${renderPublicationSection("noticia", visible)}
+    </div>
+  `;
+
+  container.classList.remove("hidden");
+}
+
+async function loadPublications() {
+  try {
+    const { data, error } = await db
+      .from("publicaciones")
+      .select("*")
+      .eq("publicado", true)
+      .order("destacado", { ascending: false })
+      .order("fecha_publicacion", {
+        ascending: false,
+        nullsFirst: false
+      });
+
+    if (error) throw error;
+
+    publicaciones = Array.isArray(data)
+      ? data.filter(item =>
+          ["evento", "informacion", "noticia"].includes(item.tipo)
+        )
+      : [];
+
+    renderPublications();
+
+  } catch (error) {
+    console.error("GaNime - Error cargando publicaciones:", error);
+
+    publicaciones = [];
+
+    const container = $("#publications-section");
+    if (container) {
+      container.innerHTML = "";
+      container.classList.add("hidden");
+    }
+  }
+}
+
+function openPublication(id) {
+  const publication = publicaciones.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!publication || !isPublicationVisible(publication)) return;
+
+  const modal = ensurePublicationModal();
+  const detail = $("#publication-detail", modal);
+
+  if (!detail) return;
+
+  const type = PUBLICATION_TYPES[publication.tipo];
+  const image = safeImage(publication.imagen_url);
+  const date = formatPublicationDate(getPublicationDate(publication));
+  const startDate = formatPublicationDate(publication.fecha_inicio, true);
+  const endDate = formatPublicationDate(publication.fecha_fin, true);
+
+  detail.innerHTML = `
+    <div class="publication-detail">
+
+      ${image ? `
+        <div class="publication-detail-image">
+          <img src="${escapeHTML(image)}"
+            alt="${escapeHTML(publication.titulo || "Publicación")}"
+            decoding="async">
+        </div>
+      ` : ""}
+
+      <div class="publication-detail-content">
+
+        <div class="publication-detail-labels">
+          <span class="publication-type-label">
+            ${escapeHTML(type?.singular || "Publicación")}
+          </span>
+
+          ${publication.destacado
+            ? `<span class="publication-featured-label">DESTACADO</span>`
+            : ""}
+        </div>
+
+        <h2 id="publication-detail-title">
+          ${escapeHTML(publication.titulo || "Sin título")}
+        </h2>
+
+        ${date ? `
+          <p class="publication-detail-date">
+            ${escapeHTML(date)}
+          </p>
+        ` : ""}
+
+        ${publication.tipo === "evento" && startDate ? `
+          <div class="publication-event-dates">
+            <p><strong>Inicio:</strong> ${escapeHTML(startDate)}</p>
+            ${endDate ? `
+              <p><strong>Finalización:</strong> ${escapeHTML(endDate)}</p>
+            ` : ""}
+          </div>
+        ` : ""}
+
+        ${publication.ubicacion ? `
+          <p class="publication-location">
+            <strong>Ubicación:</strong>
+            ${escapeHTML(publication.ubicacion)}
+          </p>
+        ` : ""}
+
+        ${publication.resumen ? `
+          <p class="publication-detail-summary">
+            ${escapeHTML(publication.resumen)}
+          </p>
+        ` : ""}
+
+        <div class="publication-detail-body">
+          ${escapeHTML(publication.contenido || "")}
+        </div>
+
+      </div>
+    </div>
+  `;
+
+  modal.classList.remove("hidden");
+  modal.setAttribute("aria-hidden", "false");
+  document.body.classList.add("modal-open");
+}
+
+function closePublication() {
+  const modal = $("#publication-modal");
+  if (!modal) return;
+
+  modal.classList.add("hidden");
+  modal.setAttribute("aria-hidden", "true");
+
+  const animeOpen = $("#anime-modal") &&
+    !$("#anime-modal").classList.contains("hidden");
+
+  const cartOpen = $("#cart-modal") &&
+    !$("#cart-modal").classList.contains("hidden");
+
+  const publicationOpen = !modal.classList.contains("hidden");
+
+  document.body.classList.toggle(
+    "modal-open",
+    Boolean(animeOpen || cartOpen || publicationOpen)
+  );
 }
 
 // ============================================================
@@ -406,13 +781,12 @@ function initializeImageHandling() {
 
 async function loadAnimes() {
   const grid = $("#anime-grid");
-  const retryButton = $("#retry-loading");
 
   if (grid) {
     grid.innerHTML = `<div class="loading-state">Cargando catálogo...</div>`;
   }
 
-  retryButton?.removeEventListener("click", loadAnimes);
+  $("#retry-loading")?.removeEventListener("click", loadAnimes);
 
   try {
     const { data, error } = await db
@@ -641,12 +1015,9 @@ function createAnimeCard(anime, compact = false) {
       >
         <div class="anime-card-image">
           ${image ? `
-            <img
-              src="${escapeHTML(image)}"
+            <img src="${escapeHTML(image)}"
               alt="${escapeHTML(title)}"
-              loading="lazy"
-              decoding="async"
-            >
+              loading="lazy" decoding="async">
           ` : `<div class="image-placeholder">ア</div>`}
 
           ${anime.destacado ? '<span class="anime-badge">DESTACADO</span>' : ""}
@@ -767,11 +1138,17 @@ function renderRecent() {
 function updateModalState() {
   const animeModal = $("#anime-modal");
   const cartModal = $("#cart-modal");
+  const publicationModal = $("#publication-modal");
 
   const animeOpen = animeModal && !animeModal.classList.contains("hidden");
   const cartOpen = cartModal && !cartModal.classList.contains("hidden");
+  const publicationOpen = publicationModal &&
+    !publicationModal.classList.contains("hidden");
 
-  document.body.classList.toggle("modal-open", Boolean(animeOpen || cartOpen));
+  document.body.classList.toggle(
+    "modal-open",
+    Boolean(animeOpen || cartOpen || publicationOpen)
+  );
 }
 
 // ============================================================
@@ -807,19 +1184,12 @@ function openAnime(id) {
     <div class="anime-detail" ${detailStyle ? `style="${escapeHTML(detailStyle)}"` : ""}>
       ${image ? `
         <div class="anime-detail-cover">
-          <img
-            class="anime-detail-cover-blur"
-            src="${escapeHTML(image)}"
-            alt=""
-            aria-hidden="true"
-            decoding="async"
-          >
-          <img
-            class="anime-detail-cover-image"
+          <img class="anime-detail-cover-blur"
+            src="${escapeHTML(image)}" alt="" aria-hidden="true" decoding="async">
+          <img class="anime-detail-cover-image"
             src="${escapeHTML(image)}"
             alt="${escapeHTML(anime.titulo || "Portada del anime")}"
-            decoding="async"
-          >
+            decoding="async">
         </div>
       ` : ""}
 
@@ -881,8 +1251,7 @@ function openAnime(id) {
               return url ? `
                 <a class="secondary-button"
                   href="${escapeHTML(url)}"
-                  target="_blank"
-                  rel="noopener noreferrer">
+                  target="_blank" rel="noopener noreferrer">
                   ${escapeHTML(download.nombre || download.titulo || `Descarga ${index + 1}`)}
                 </a>
               ` : "";
@@ -893,21 +1262,17 @@ function openAnime(id) {
         ${anime.download_link && safeImage(anime.download_link) ? `
           <a class="primary-button anime-main-download"
             href="${escapeHTML(safeImage(anime.download_link))}"
-            target="_blank"
-            rel="noopener noreferrer">Descargar anime →</a>
+            target="_blank" rel="noopener noreferrer">Descargar anime →</a>
         ` : ""}
 
         <div class="anime-detail-actions">
           <button class="primary-button anime-detail-cart"
-            data-action="add-cart"
-            data-id="${escapeHTML(anime.id)}"
+            data-action="add-cart" data-id="${escapeHTML(anime.id)}"
             type="button">＋ Agregar a mis pedidos</button>
 
           <button class="secondary-button anime-detail-favorite ${favorite ? "is-favorite" : ""}"
-            data-action="toggle-favorite"
-            data-id="${escapeHTML(anime.id)}"
-            aria-pressed="${favorite}"
-            type="button">
+            data-action="toggle-favorite" data-id="${escapeHTML(anime.id)}"
+            aria-pressed="${favorite}" type="button">
             ${favorite ? "♥ En favoritos" : "♡ Me gusta"}
           </button>
         </div>
@@ -1067,7 +1432,6 @@ function renderCart() {
   const count = $("#cart-count");
 
   if (count) count.textContent = cart.length;
-
   if (!list || !summary) return;
 
   if (cart.length === 0) {
@@ -1119,14 +1483,10 @@ function renderCart() {
           </div>
         </div>
 
-        <button
-          class="cart-remove-button"
-          data-action="remove-cart"
-          data-id="${escapeHTML(item.id)}"
+        <button class="cart-remove-button"
+          data-action="remove-cart" data-id="${escapeHTML(item.id)}"
           aria-label="Eliminar ${escapeHTML(item.titulo)}"
-          title="Eliminar del pedido"
-          type="button"
-        >×</button>
+          title="Eliminar del pedido" type="button">×</button>
       </article>
     `;
   }).join("");
@@ -1292,7 +1652,8 @@ function navigate(section) {
 
   const destinations = {
     inicio: "#hero-section",
-    catalogo: "#catalog-section"
+    catalogo: "#catalog-section",
+    novedades: "#publications-section"
   };
 
   if (section === "pedidos") {
@@ -1409,6 +1770,10 @@ function bindEvents() {
       case "toggle-favorite":
         toggleFavorite(id);
         break;
+
+      case "open-publication":
+        openPublication(id);
+        break;
     }
   });
 
@@ -1417,6 +1782,7 @@ function bindEvents() {
 
     closeAnimeModal();
     closeCart();
+    closePublication();
   });
 }
 
@@ -1437,7 +1803,12 @@ async function initializeApp() {
 
   renderCart();
 
-  await loadAnimes();
+  // Las consultas son independientes.
+  // Un error en publicaciones no impide cargar los animes.
+  await Promise.allSettled([
+    loadAnimes(),
+    loadPublications()
+  ]);
 }
 
 initializeApp();
