@@ -10,6 +10,7 @@ import { db } from "./supabase.js";
 
 const PAGE_SIZE = CONFIG.catalogo?.porPagina || 24;
 const CART_STORAGE_KEY = "ganime_cart";
+const FAVORITES_STORAGE_KEY = "ganime_favorites";
 const THEME_STORAGE_KEY = "ganime_theme";
 
 const $ = (selector, parent = document) =>
@@ -23,6 +24,7 @@ let filteredAnimes = [];
 let currentType = "todos";
 let currentPage = 1;
 let cart = loadCart();
+let favorites = loadFavorites();
 
 // ============================================================
 // UTILIDADES
@@ -64,68 +66,94 @@ function getImage(anime) {
   return safeImage(anime.portada_url);
 }
 
-// ============================================================
-// NORMALIZACIÓN DE TIPOS
-// ============================================================
+function safeColor(value) {
+  if (typeof value !== "string") return "";
 
-function getAnimeType(anime) {
-  const type = normalize(anime.tipo || "serie");
+  const color = value.trim();
 
-  const equivalences = {
-    "tv": "serie",
-    "series": "serie",
-    "serie": "serie",
-    "television": "serie",
-    "television series": "serie",
+  if (!color || color.length > 60) return "";
 
-    "movie": "pelicula",
-    "movies": "pelicula",
-    "film": "pelicula",
-    "pelicula": "pelicula",
-    "peliculas": "pelicula",
+  const valid =
+    /^#[0-9a-f]{3,8}$/i.test(color) ||
+    /^rgba?\([\d\s.,%]+\)$/i.test(color) ||
+    /^hsla?\([\d\s.,%deg]+\)$/i.test(color) ||
+    /^[a-z]{3,20}$/i.test(color);
 
-    "ova": "ova",
-    "ovas": "ova",
-
-    "ona": "ona",
-    "onas": "ona",
-
-    "special": "especial",
-    "specials": "especial",
-    "especial": "especial",
-    "especiales": "especial"
-  };
-
-  return equivalences[type] || type;
+  return valid ? color : "";
 }
 
-function getSelectedType() {
-  const type = normalize(currentType);
+function firstColor(anime, fields) {
+  for (const field of fields) {
+    const color = safeColor(anime[field]);
 
-  const equivalences = {
-    "todos": "todos",
-    "tv": "serie",
-    "series": "serie",
-    "serie": "serie",
-    "movie": "pelicula",
-    "movies": "pelicula",
-    "film": "pelicula",
-    "pelicula": "pelicula",
-    "peliculas": "pelicula",
-    "ova": "ova",
-    "ovas": "ova",
-    "special": "especial",
-    "especial": "especial",
-    "especiales": "especial"
-  };
+    if (color) return color;
+  }
 
-  return equivalences[type] || type;
+  return "";
 }
 
-function getAnimeGenres(anime) {
-  return Array.isArray(anime.categorias)
-    ? anime.categorias
-    : [];
+function getAnimeColors(anime) {
+  return {
+    background: firstColor(anime, [
+      "color_fondo",
+      "color_tarjeta",
+      "color_background",
+      "background_color",
+      "card_color",
+      "fondo_color",
+      "color_fondo_tarjeta"
+    ]),
+
+    text: firstColor(anime, [
+      "color_texto",
+      "text_color",
+      "color_letra",
+      "color_text"
+    ]),
+
+    accent: firstColor(anime, [
+      "color_acento",
+      "accent_color",
+      "color_principal",
+      "color_titulo"
+    ]),
+
+    border: firstColor(anime, [
+      "color_borde",
+      "border_color"
+    ])
+  };
+}
+
+function getAnimeCardStyle(anime) {
+  const colors = getAnimeColors(anime);
+  const styles = [];
+
+  if (colors.background) {
+    styles.push(
+      `--anime-card-bg:${colors.background}`
+    );
+  }
+
+  if (colors.text) {
+    styles.push(
+      `--anime-card-text:${colors.text}`
+    );
+  }
+
+  if (colors.accent) {
+    styles.push(
+      `--anime-card-accent:${colors.accent}`
+    );
+  }
+
+  if (colors.border) {
+    styles.push(
+      `--anime-card-border:${colors.border}`
+    );
+  }
+
+  return styles.join(";");
 }
 
 function formatRating(value) {
@@ -134,6 +162,14 @@ function formatRating(value) {
   return Number.isFinite(rating) && rating > 0
     ? rating.toFixed(1)
     : "—";
+}
+
+function getAnimeYear(anime) {
+  return anime.year || anime.anio || anime.año || "Sin año";
+}
+
+function isFavorite(id) {
+  return favorites.some(item => String(item) === String(id));
 }
 
 function showToast(message, duration = 3000) {
@@ -218,7 +254,11 @@ function populateGenres() {
   const previousValue = select.value;
 
   const genres = [
-    ...new Set(animes.flatMap(getAnimeGenres))
+    ...new Set(animes.flatMap(anime =>
+      Array.isArray(anime.categorias)
+        ? anime.categorias
+        : []
+    ))
   ].sort((a, b) => a.localeCompare(b, "es"));
 
   select.innerHTML = `
@@ -302,22 +342,91 @@ function applyFilters() {
 }
 
 // ============================================================
+// NORMALIZACIÓN DE TIPOS
+// ============================================================
+
+function getAnimeType(anime) {
+  const type = normalize(anime.tipo || "serie");
+
+  const equivalences = {
+    "tv": "serie",
+    "series": "serie",
+    "serie": "serie",
+    "television": "serie",
+    "television series": "serie",
+
+    "movie": "pelicula",
+    "movies": "pelicula",
+    "film": "pelicula",
+    "pelicula": "pelicula",
+    "peliculas": "pelicula",
+
+    "ova": "ova",
+    "ovas": "ova",
+
+    "ona": "ona",
+    "onas": "ona",
+
+    "special": "especial",
+    "specials": "especial",
+    "especial": "especial",
+    "especiales": "especial"
+  };
+
+  return equivalences[type] || type;
+}
+
+function getSelectedType() {
+  const type = normalize(currentType);
+
+  const equivalences = {
+    "todos": "todos",
+    "tv": "serie",
+    "series": "serie",
+    "serie": "serie",
+    "movie": "pelicula",
+    "movies": "pelicula",
+    "film": "pelicula",
+    "pelicula": "pelicula",
+    "peliculas": "pelicula",
+    "ova": "ova",
+    "ovas": "ova",
+    "special": "especial",
+    "especial": "especial",
+    "especiales": "especial"
+  };
+
+  return equivalences[type] || type;
+}
+
+function getAnimeGenres(anime) {
+  return Array.isArray(anime.categorias)
+    ? anime.categorias
+    : [];
+}
+
+// ============================================================
 // TARJETAS
 // ============================================================
 
 function createAnimeCard(anime, compact = false) {
   const image = getImage(anime);
+  const favorite = isFavorite(anime.id);
+  const rating = formatRating(anime.valoracion);
+  const style = getAnimeCardStyle(anime);
 
   return `
     <article
       class="anime-card ${compact ? "compact-card" : ""}"
       data-anime-id="${escapeHTML(anime.id)}"
+      ${style ? `style="${escapeHTML(style)}"` : ""}
     >
 
       <button
         class="anime-card-main"
         data-action="open-anime"
         data-id="${escapeHTML(anime.id)}"
+        aria-label="Ver información de ${escapeHTML(anime.titulo)}"
       >
 
         <div class="anime-card-image">
@@ -347,8 +456,11 @@ function createAnimeCard(anime, compact = false) {
           <h3>${escapeHTML(anime.titulo || "Sin título")}</h3>
 
           <div class="anime-card-meta">
-            <span>${escapeHTML(anime.year || "Sin año")}</span>
-            <span>★ ${formatRating(anime.valoracion)}</span>
+            <span>${escapeHTML(getAnimeYear(anime))}</span>
+
+            <span class="anime-card-rating">
+              ★ ${rating}
+            </span>
           </div>
 
           <span class="anime-card-type">
@@ -359,14 +471,34 @@ function createAnimeCard(anime, compact = false) {
 
       </button>
 
-      <button
-        class="card-add-button"
-        data-action="add-cart"
-        data-id="${escapeHTML(anime.id)}"
-        aria-label="Agregar a mis pedidos"
-      >
-        ♡
-      </button>
+      <div class="anime-card-actions">
+
+        <button
+          class="card-favorite-button ${favorite ? "is-favorite" : ""}"
+          data-action="toggle-favorite"
+          data-id="${escapeHTML(anime.id)}"
+          aria-label="${favorite ? "Quitar de favoritos" : "Agregar a favoritos"}"
+          aria-pressed="${favorite}"
+          title="${favorite ? "Quitar de favoritos" : "Me gusta"}"
+        >
+          ${favorite ? "♥" : "♡"}
+        </button>
+
+        <span class="card-rating-outside">
+          ★ ${rating}
+        </span>
+
+        <button
+          class="card-add-button"
+          data-action="add-cart"
+          data-id="${escapeHTML(anime.id)}"
+          aria-label="Agregar a mis pedidos"
+          title="Agregar a mis pedidos"
+        >
+          ＋
+        </button>
+
+      </div>
 
     </article>
   `;
@@ -471,7 +603,10 @@ function renderRecent() {
 // ============================================================
 
 function openAnime(id) {
-  const anime = animes.find(item => item.id === id);
+  const anime = animes.find(
+    item => String(item.id) === String(id)
+  );
+
   if (!anime) return;
 
   const modal = $("#anime-modal");
@@ -481,6 +616,8 @@ function openAnime(id) {
 
   const image = getImage(anime);
   const genres = getAnimeGenres(anime);
+  const favorite = isFavorite(anime.id);
+  const colors = getAnimeColors(anime);
 
   const seasons = Array.isArray(anime.seasons_data)
     ? anime.seasons_data
@@ -490,8 +627,17 @@ function openAnime(id) {
     ? anime.downloads_data
     : [];
 
+  const detailStyle = [
+    colors.background ? `--anime-detail-bg:${colors.background}` : "",
+    colors.text ? `--anime-detail-text:${colors.text}` : "",
+    colors.accent ? `--anime-detail-accent:${colors.accent}` : ""
+  ].filter(Boolean).join(";");
+
   detail.innerHTML = `
-    <div class="anime-detail">
+    <div
+      class="anime-detail"
+      ${detailStyle ? `style="${escapeHTML(detailStyle)}"` : ""}
+    >
 
       ${image ? `
         <div class="anime-detail-cover">
@@ -511,7 +657,7 @@ function openAnime(id) {
         <h2>${escapeHTML(anime.titulo || "Sin título")}</h2>
 
         <div class="anime-detail-meta">
-          <span>${escapeHTML(anime.year || "Sin año")}</span>
+          <span>${escapeHTML(getAnimeYear(anime))}</span>
           <span>★ ${formatRating(anime.valoracion)}</span>
 
           ${anime.estado
@@ -628,13 +774,26 @@ function openAnime(id) {
           </a>
         ` : ""}
 
-        <button
-          class="secondary-button"
-          data-action="add-cart"
-          data-id="${escapeHTML(anime.id)}"
-        >
-          ♡ Agregar a mis pedidos
-        </button>
+        <div class="anime-detail-actions">
+
+          <button
+            class="primary-button anime-detail-cart"
+            data-action="add-cart"
+            data-id="${escapeHTML(anime.id)}"
+          >
+            ＋ Agregar a mis pedidos
+          </button>
+
+          <button
+            class="secondary-button anime-detail-favorite ${favorite ? "is-favorite" : ""}"
+            data-action="toggle-favorite"
+            data-id="${escapeHTML(anime.id)}"
+            aria-pressed="${favorite}"
+          >
+            ${favorite ? "♥ En favoritos" : "♡ Me gusta"}
+          </button>
+
+        </div>
 
       </div>
     </div>
@@ -657,7 +816,61 @@ function closeAnimeModal() {
 }
 
 // ============================================================
-// PEDIDOS
+// FAVORITOS
+// ============================================================
+
+function loadFavorites() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(FAVORITES_STORAGE_KEY)
+    );
+
+    return Array.isArray(saved) ? saved : [];
+
+  } catch {
+    return [];
+  }
+}
+
+function saveFavorites() {
+  localStorage.setItem(
+    FAVORITES_STORAGE_KEY,
+    JSON.stringify(favorites)
+  );
+}
+
+function toggleFavorite(id) {
+  const anime = animes.find(
+    item => String(item.id) === String(id)
+  );
+
+  if (!anime) return;
+
+  if (isFavorite(id)) {
+    favorites = favorites.filter(
+      item => String(item) !== String(id)
+    );
+
+    showToast("Anime eliminado de favoritos.");
+
+  } else {
+    favorites.push(id);
+    showToast("Anime agregado a favoritos.");
+  }
+
+  saveFavorites();
+
+  renderCatalog();
+  renderFeatured();
+  renderRecent();
+
+  if (!$("#anime-modal")?.classList.contains("hidden")) {
+    openAnime(id);
+  }
+}
+
+// ============================================================
+// PEDIDOS / CARRITO
 // ============================================================
 
 function loadCart() {
@@ -683,10 +896,13 @@ function saveCart() {
 }
 
 function addToCart(id) {
-  const anime = animes.find(item => item.id === id);
+  const anime = animes.find(
+    item => String(item.id) === String(id)
+  );
+
   if (!anime) return;
 
-  if (!cart.some(item => item.id === id)) {
+  if (!cart.some(item => String(item.id) === String(id))) {
     cart.push({
       id: anime.id,
       titulo: anime.titulo,
@@ -703,7 +919,10 @@ function addToCart(id) {
 }
 
 function removeFromCart(id) {
-  cart = cart.filter(item => item.id !== id);
+  cart = cart.filter(
+    item => String(item.id) !== String(id)
+  );
+
   saveCart();
 }
 
@@ -843,6 +1062,30 @@ function toggleTheme() {
 }
 
 // ============================================================
+// BUSCADOR
+// ============================================================
+
+function openSearch() {
+  const section = $("#search-section");
+  const input = $("#search-input");
+
+  if (!section || !input) return;
+
+  section.classList.add("visible");
+
+  section.scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+
+  setTimeout(() => {
+    input.focus({
+      preventScroll: true
+    });
+  }, 250);
+}
+
+// ============================================================
 // NAVEGACIÓN
 // ============================================================
 
@@ -856,12 +1099,16 @@ function navigate(section) {
 
   const destinations = {
     inicio: "#hero-section",
-    catalogo: "#catalog-section",
-    buscar: "#search-section"
+    catalogo: "#catalog-section"
   };
 
   if (section === "pedidos") {
     openCart();
+    return;
+  }
+
+  if (section === "buscar") {
+    openSearch();
     return;
   }
 
@@ -873,10 +1120,6 @@ function navigate(section) {
       block: "start"
     });
   }
-
-  if (section === "buscar") {
-    $("#search-input")?.focus();
-  }
 }
 
 // ============================================================
@@ -884,6 +1127,7 @@ function navigate(section) {
 // ============================================================
 
 function bindEvents() {
+  // Búsqueda
   $("#search-input")?.addEventListener(
     "input",
     applyFilters
@@ -899,19 +1143,15 @@ function bindEvents() {
     input.focus();
   });
 
-  $("#search-toggle")?.addEventListener("click", () => {
-    $("#search-section")?.scrollIntoView({
-      behavior: "smooth"
-    });
+  $("#search-toggle")?.addEventListener("click", openSearch);
 
-    $("#search-input")?.focus();
-  });
-
+  // Tema
   $("#theme-toggle")?.addEventListener(
     "click",
     toggleTheme
   );
 
+  // Filtros
   $("#genre-filter")?.addEventListener(
     "change",
     applyFilters
@@ -938,17 +1178,21 @@ function bindEvents() {
     applyFilters();
   });
 
+  // Paginación
   $("#load-more")?.addEventListener("click", () => {
     currentPage++;
     renderCatalog();
   });
 
+  // Explorar catálogo
   $("#explore-button")?.addEventListener("click", () => {
     $("#catalog-section")?.scrollIntoView({
-      behavior: "smooth"
+      behavior: "smooth",
+      block: "start"
     });
   });
 
+  // Carrito
   $("#cart-button")?.addEventListener(
     "click",
     openCart
@@ -959,6 +1203,7 @@ function bindEvents() {
     sendWhatsAppOrder
   );
 
+  // Cierre de modales
   $$("[data-close-modal]").forEach(button => {
     button.addEventListener(
       "click",
@@ -973,12 +1218,14 @@ function bindEvents() {
     );
   });
 
+  // Navegación inferior
   $$(".bottom-navigation [data-nav]").forEach(button => {
     button.addEventListener("click", () => {
       navigate(button.dataset.nav);
     });
   });
 
+  // Acciones de tarjetas y fichas
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
@@ -996,8 +1243,13 @@ function bindEvents() {
     if (action === "remove-cart") {
       removeFromCart(id);
     }
+
+    if (action === "toggle-favorite") {
+      toggleFavorite(id);
+    }
   });
 
+  // Teclado
   document.addEventListener("keydown", event => {
     if (event.key === "Escape") {
       closeAnimeModal();
