@@ -1,7 +1,10 @@
+
 /* =========================================================
    GANIME — FICHAS DE ANIME
    Diseño streaming cinematográfico
    Portadas completas sin recortes
+   Fondo cinematográfico desenfocado
+   Sagas y continuaciones
    ========================================================= */
 
 .anime-detail {
@@ -22,38 +25,48 @@
 }
 
 /* =========================================================
-   PORTADA — IMAGEN COMPLETA
+   PORTADA — FONDO DESENFOCADO + IMAGEN COMPLETA
    ========================================================= */
 
 .anime-detail-cover {
   position: relative;
+  isolation: isolate;
   display: flex;
   align-items: center;
   justify-content: center;
   width: 100%;
+  height: clamp(250px, 55vw, 430px);
   min-height: 210px;
   max-height: 520px;
-  height: clamp(250px, 55vw, 430px);
   overflow: hidden;
   background:
-    radial-gradient(circle, rgba(155, 92, 255, .12), transparent 65%),
+    radial-gradient(circle, rgba(155, 92, 255, .16), transparent 65%),
     #090711;
 }
 
-.anime-detail-cover::after {
-  content: "";
+/* Imagen ampliada que sirve como fondo */
+
+.anime-detail-cover .anime-detail-cover-blur {
   position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    0deg,
-    var(--surface, #100e19) 0%,
-    rgba(16, 14, 25, .12) 22%,
-    transparent 48%
-  );
+  z-index: 0;
+  inset: -25px;
+  display: block;
+  width: calc(100% + 50px);
+  height: calc(100% + 50px);
+  max-width: none;
+  object-fit: cover;
+  object-position: center;
+  filter: blur(25px) brightness(.42) saturate(1.25);
+  opacity: .9;
+  transform: scale(1.08);
   pointer-events: none;
 }
 
-.anime-detail-cover img {
+/* Portada principal: siempre completa */
+
+.anime-detail-cover .anime-detail-cover-image {
+  position: relative;
+  z-index: 1;
   display: block;
   width: 100%;
   height: 100%;
@@ -62,14 +75,32 @@
   filter: saturate(1.05);
 }
 
+/* Degradado cinematográfico inferior */
+
+.anime-detail-cover::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  background: linear-gradient(
+    0deg,
+    var(--surface, #100e19) 0%,
+    rgba(16, 14, 25, .82) 8%,
+    rgba(16, 14, 25, .28) 28%,
+    transparent 55%
+  );
+  pointer-events: none;
+}
+
 /* =========================================================
    CONTENIDO PRINCIPAL
    ========================================================= */
 
 .anime-detail-content {
   position: relative;
+  z-index: 3;
   padding: 25px 26px 30px;
-  margin-top: -15px;
+  margin-top: -24px;
 }
 
 .anime-detail-content > .eyebrow {
@@ -147,6 +178,232 @@
   color: #d6bdff;
   font-size: 10px;
   font-weight: 750;
+}
+
+/* =========================================================
+   SAGAS Y CONTINUACIONES
+   ========================================================= */
+
+.anime-saga {
+  position: relative;
+  padding: 18px;
+  margin: 20px 0;
+  overflow: hidden;
+  border: 1px solid rgba(155, 92, 255, .2);
+  border-radius: 13px;
+  background:
+    radial-gradient(
+      circle at 100% 0%,
+      rgba(155, 92, 255, .13),
+      transparent 55%
+    ),
+    var(--surface-2, #191625);
+}
+
+.anime-saga-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 15px;
+}
+
+.anime-saga-heading > div {
+  min-width: 0;
+}
+
+.anime-saga-heading h3 {
+  margin: 0;
+  color: var(--text, #fff);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.anime-saga-heading p {
+  margin: 5px 0 0;
+  color: var(--text-soft, #aaa2bb);
+  font-size: 11px;
+}
+
+.anime-saga-heading > span {
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border: 1px solid rgba(155, 92, 255, .25);
+  border-radius: 20px;
+  background: rgba(155, 92, 255, .1);
+  color: #d8bdff;
+  font-size: 10px;
+  font-weight: 850;
+}
+
+/* Lista horizontal desplazable */
+
+.anime-saga-list {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  width: 100%;
+  padding: 2px 2px 10px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(155, 92, 255, .55) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+
+.anime-saga-list::-webkit-scrollbar {
+  height: 5px;
+}
+
+.anime-saga-list::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, .04);
+  border-radius: 10px;
+}
+
+.anime-saga-list::-webkit-scrollbar-thumb {
+  background: rgba(155, 92, 255, .55);
+  border-radius: 10px;
+}
+
+/* Tarjeta de cada entrega */
+
+.anime-saga-card {
+  position: relative;
+  display: flex;
+  flex: 0 0 116px;
+  flex-direction: column;
+  min-width: 0;
+  padding: 7px;
+  border: 1px solid rgba(255, 255, 255, .09);
+  border-radius: 10px;
+  background: var(--surface, #100e19);
+  color: var(--text, #fff);
+  text-align: left;
+  cursor: pointer;
+  scroll-snap-align: start;
+  transition:
+    border-color .2s ease,
+    background .2s ease,
+    transform .2s ease,
+    box-shadow .2s ease;
+}
+
+.anime-saga-card:hover {
+  transform: translateY(-3px);
+  border-color: rgba(155, 92, 255, .65);
+  background: rgba(155, 92, 255, .09);
+  box-shadow: 0 7px 20px rgba(0, 0, 0, .2);
+}
+
+.anime-saga-card:focus-visible {
+  outline: 2px solid var(--detail-accent);
+  outline-offset: 3px;
+}
+
+/* Miniatura */
+
+.anime-saga-image {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 145px;
+  overflow: hidden;
+  border-radius: 7px;
+  background: #090711;
+}
+
+.anime-saga-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .25s ease;
+}
+
+.anime-saga-card:hover .anime-saga-image img {
+  transform: scale(1.05);
+}
+
+/* Número de entrega */
+
+.anime-saga-order {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  z-index: 2;
+  max-width: calc(100% - 12px);
+  padding: 5px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: 5px;
+  background: rgba(0, 0, 0, .78);
+  color: #fff;
+  font-size: 9px;
+  font-weight: 850;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Título y año */
+
+.anime-saga-card > strong {
+  display: -webkit-box;
+  min-height: 32px;
+  margin-top: 9px;
+  overflow: hidden;
+  color: var(--text, #fff);
+  font-size: 10px;
+  font-weight: 850;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.anime-saga-card > small {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-soft, #aaa2bb);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+/* Entrega actualmente abierta */
+
+.anime-saga-card.is-current {
+  border-color: #b98aff;
+  background: rgba(155, 92, 255, .15);
+  box-shadow:
+    0 0 0 1px rgba(155, 92, 255, .22),
+    0 7px 20px rgba(155, 92, 255, .1);
+  cursor: default;
+}
+
+.anime-saga-card.is-current .anime-saga-order {
+  border-color: rgba(216, 189, 255, .55);
+  background: #713bd0;
+  color: #fff;
+}
+
+.anime-saga-card.is-current > strong {
+  color: #d8bdff;
+}
+
+.anime-saga-card.is-current::after {
+  content: "ESTÁS AQUÍ";
+  display: block;
+  margin-top: 8px;
+  padding: 5px 4px;
+  border-radius: 5px;
+  background: rgba(155, 92, 255, .2);
+  color: #e0caff;
+  font-size: 8px;
+  font-weight: 950;
+  letter-spacing: .5px;
+  text-align: center;
 }
 
 /* =========================================================
@@ -378,14 +635,16 @@ body.light-theme .anime-detail-content > h2,
 body.light-theme .anime-description h3,
 body.light-theme .anime-seasons h3,
 body.light-theme .anime-downloads h3,
-body.light-theme .anime-season strong {
+body.light-theme .anime-season strong,
+body.light-theme .anime-saga-heading h3 {
   color: var(--text, #211a2c);
 }
 
 body.light-theme .anime-description,
 body.light-theme .anime-seasons,
 body.light-theme .anime-downloads,
-body.light-theme .anime-season {
+body.light-theme .anime-season,
+body.light-theme .anime-saga {
   border-color: rgba(80, 55, 120, .12);
 }
 
@@ -395,6 +654,29 @@ body.light-theme .anime-description p {
 
 body.light-theme .anime-detail-content > p {
   border-color: rgba(80, 55, 120, .12);
+}
+
+body.light-theme .anime-saga-card {
+  border-color: rgba(80, 55, 120, .14);
+  background: #fff;
+  color: #211a2c;
+}
+
+body.light-theme .anime-saga-card > strong {
+  color: #211a2c;
+}
+
+body.light-theme .anime-saga-card > small {
+  color: #655b72;
+}
+
+body.light-theme .anime-saga-card.is-current {
+  border-color: #9b5cff;
+  background: rgba(155, 92, 255, .1);
+}
+
+body.light-theme .anime-saga-card.is-current > strong {
+  color: #713bd0;
 }
 
 /* =========================================================
@@ -411,9 +693,13 @@ body.light-theme .anime-detail-content > p {
     min-height: 240px;
   }
 
+  .anime-detail-cover .anime-detail-cover-blur {
+    filter: blur(22px) brightness(.4) saturate(1.2);
+  }
+
   .anime-detail-content {
     padding: 19px 15px 22px;
-    margin-top: -12px;
+    margin-top: -20px;
   }
 
   .anime-detail-content > h2 {
@@ -423,6 +709,19 @@ body.light-theme .anime-detail-content > p {
   .anime-detail-meta {
     gap: 7px;
     margin-bottom: 15px;
+  }
+
+  .anime-saga {
+    padding: 14px;
+    margin-top: 16px;
+  }
+
+  .anime-saga-card {
+    flex-basis: 105px;
+  }
+
+  .anime-saga-image {
+    height: 132px;
   }
 
   .anime-description,
@@ -469,6 +768,14 @@ body.light-theme .anime-detail-content > p {
     font-size: 22px;
   }
 
+  .anime-saga-card {
+    flex-basis: 96px;
+  }
+
+  .anime-saga-image {
+    height: 120px;
+  }
+
   .anime-detail-actions {
     grid-template-columns: 1fr;
   }
@@ -487,7 +794,9 @@ body.light-theme .anime-detail-content > p {
 @media (prefers-reduced-motion: reduce) {
   .anime-detail-actions button,
   .anime-downloads a,
-  .anime-main-download {
+  .anime-main-download,
+  .anime-saga-card,
+  .anime-saga-image img {
     transition: none;
   }
 }
