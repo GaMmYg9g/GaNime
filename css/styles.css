@@ -24,7 +24,9 @@
   --muted: #827c94;
 
   --border: rgba(184, 145, 255, .15);
+  --border-strong: rgba(184, 145, 255, .3);
   --glow: 0 0 24px rgba(155, 92, 255, .2);
+  --glow-strong: 0 0 30px rgba(155, 92, 255, .35);
 
   --radius-sm: 10px;
   --radius: 16px;
@@ -37,6 +39,10 @@
   --transition: .25s ease;
 }
 
+/* =========================================================
+   REINICIO GENERAL
+   ========================================================= */
+
 * {
   box-sizing: border-box;
   margin: 0;
@@ -46,6 +52,7 @@
 html {
   scroll-behavior: smooth;
   scroll-padding-top: 90px;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
@@ -58,6 +65,7 @@ body {
   font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 body,
@@ -70,7 +78,8 @@ textarea {
 
 button,
 input,
-select {
+select,
+textarea {
   font-size: inherit;
 }
 
@@ -80,10 +89,16 @@ button {
   color: inherit;
 }
 
+button:disabled {
+  cursor: not-allowed;
+  opacity: .55;
+}
+
 button:focus-visible,
 a:focus-visible,
 input:focus-visible,
-select:focus-visible {
+select:focus-visible,
+textarea:focus-visible {
   outline: 2px solid var(--purple-light);
   outline-offset: 3px;
 }
@@ -101,6 +116,19 @@ img {
 .hidden {
   display: none !important;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+::selection {
+  background: rgba(155, 92, 255, .4);
+  color: #fff;
+}
+
+/* =========================================================
+   FONDO GENERAL
+   ========================================================= */
 
 .app-background {
   position: fixed;
@@ -148,6 +176,7 @@ img {
   font-size: 23px;
   font-weight: 900;
   letter-spacing: -1.2px;
+  white-space: nowrap;
 }
 
 .brand-icon {
@@ -155,6 +184,7 @@ img {
   height: 36px;
   display: grid;
   place-items: center;
+  flex-shrink: 0;
   border-radius: 12px;
   color: white;
   font-size: 23px;
@@ -209,6 +239,7 @@ img {
   height: 19px;
   display: grid;
   place-items: center;
+  padding: 0 4px;
   border-radius: 50%;
   background: var(--purple);
   color: white;
@@ -250,6 +281,7 @@ img {
 }
 
 .search-box > span {
+  flex-shrink: 0;
   font-size: 24px;
 }
 
@@ -271,6 +303,9 @@ img {
 #clear-search {
   width: 28px;
   height: 28px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
   background: var(--surface-3);
   color: var(--text-soft);
@@ -278,7 +313,7 @@ img {
 }
 
 /* =========================================================
-   HERO
+   HERO PRINCIPAL
    ========================================================= */
 
 .hero-section {
@@ -288,6 +323,7 @@ img {
   display: flex;
   align-items: center;
   overflow: hidden;
+  isolation: isolate;
   margin: 28px auto 45px;
   padding: 45px 6%;
   border: 1px solid rgba(189, 145, 255, .18);
@@ -306,6 +342,7 @@ img {
 .hero-section::after {
   content: "";
   position: absolute;
+  z-index: -1;
   border-radius: 50%;
   pointer-events: none;
 }
@@ -372,6 +409,7 @@ img {
   top: 50%;
   z-index: 1;
   transform: translateY(-50%);
+  pointer-events: none;
 }
 
 .hero-symbol {
@@ -418,8 +456,8 @@ img {
 }
 
 .secondary-button {
-  display: flex;
   width: fit-content;
+  display: flex;
   margin: 28px auto 0;
   border: 1px solid var(--border);
   background: var(--surface);
@@ -487,6 +525,7 @@ img {
   overflow-x: auto;
   padding: 2px 1px 12px;
   scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .filter-tabs::-webkit-scrollbar {
@@ -520,6 +559,7 @@ img {
 
 .filter-tools {
   display: flex;
+  flex-wrap: wrap;
   gap: 10px;
   margin-top: 8px;
 }
@@ -552,6 +592,7 @@ img {
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
   scrollbar-color: var(--purple-dark) transparent;
+  -webkit-overflow-scrolling: touch;
 }
 
 .horizontal-track > * {
@@ -616,7 +657,9 @@ img {
   z-index: 1;
   width: min(100%, 850px);
   max-height: 90vh;
+  max-height: 90dvh;
   overflow-y: auto;
+  overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
@@ -636,6 +679,8 @@ img {
   float: right;
   width: 35px;
   height: 35px;
+  display: grid;
+  place-items: center;
   margin: 12px 12px -47px 0;
   border: 1px solid var(--border);
   border-radius: 50%;
@@ -741,6 +786,7 @@ img {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 15px;
   margin: 55px auto 90px;
   padding-top: 20px;
   border-top: 1px solid var(--border);
@@ -789,6 +835,25 @@ img {
 }
 
 /* =========================================================
+   TABLET
+   ========================================================= */
+
+@media (min-width: 600px) {
+  .hero-section {
+    min-height: 340px;
+  }
+
+  .catalog-section,
+  .filters-section {
+    margin-bottom: 48px;
+  }
+
+  .filter-tools {
+    flex-wrap: nowrap;
+  }
+}
+
+/* =========================================================
    PANTALLAS GRANDES
    ========================================================= */
 
@@ -808,6 +873,191 @@ img {
 
   .main-footer {
     margin-bottom: 35px;
+  }
+}
+
+/* =========================================================
+   MÓVILES
+   ========================================================= */
+
+@media (max-width: 599px) {
+  :root {
+    --header-height: 60px;
+  }
+
+  .main-header {
+    padding: 0 4%;
+  }
+
+  .brand {
+    gap: 7px;
+    font-size: 20px;
+  }
+
+  .brand-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    font-size: 20px;
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .icon-button,
+  .cart-button {
+    min-width: 36px;
+    height: 36px;
+    font-size: 18px;
+  }
+
+  .cart-button {
+    min-width: 58px;
+    padding: 0 9px;
+  }
+
+  .hero-section {
+    min-height: 290px;
+    margin: 18px auto 32px;
+    padding: 35px 7%;
+    border-radius: 22px;
+  }
+
+  .hero-content {
+    max-width: 100%;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(29px, 8vw, 39px);
+  }
+
+  .hero-content p {
+    max-width: 95%;
+    font-size: 13px;
+  }
+
+  .hero-decoration {
+    right: -4%;
+    opacity: .65;
+  }
+
+  .hero-symbol {
+    font-size: 120px;
+  }
+
+  .catalog-section,
+  .filters-section {
+    width: 92%;
+    margin-bottom: 34px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .horizontal-track {
+    gap: 12px;
+    margin-right: -4%;
+    padding-right: 4%;
+  }
+
+  .cart-dialog {
+    padding: 22px;
+  }
+
+  .main-footer {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    margin-top: 40px;
+    margin-bottom: calc(90px + env(safe-area-inset-bottom));
+  }
+
+  .toast-container {
+    right: 12px;
+    bottom: calc(75px + env(safe-area-inset-bottom));
+    left: 12px;
+    align-items: center;
+  }
+
+  .toast {
+    width: 100%;
+    max-width: 420px;
+  }
+}
+
+/* =========================================================
+   PANTALLA PEQUEÑA
+   ========================================================= */
+
+@media (max-width: 360px) {
+  .brand {
+    font-size: 18px;
+  }
+
+  .brand-icon {
+    width: 29px;
+    height: 29px;
+  }
+
+  .header-actions {
+    gap: 5px;
+  }
+
+  .icon-button,
+  .cart-button {
+    min-width: 33px;
+    height: 33px;
+  }
+
+  .cart-button {
+    min-width: 52px;
+    padding: 0 7px;
+  }
+
+  .hero-section {
+    min-height: 270px;
+    padding: 28px 6%;
+  }
+
+  .hero-content h1 {
+    font-size: 28px;
+  }
+
+  .nav-item {
+    min-width: 55px;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+}
+
+/* =========================================================
+   MODO HORIZONTAL
+   ========================================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+  .hero-section {
+    min-height: 230px;
+    padding-top: 25px;
+    padding-bottom: 25px;
+  }
+
+  .hero-content h1 {
+    font-size: 30px;
+  }
+
+  .bottom-navigation {
+    padding-top: 5px;
+    padding-bottom: 5px;
+  }
+
+  .nav-item span {
+    font-size: 18px;
   }
 }
 
