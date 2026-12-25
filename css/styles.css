@@ -4,6 +4,10 @@
    Diseño oscuro, anime y neón
    ========================================================= */
 
+/* =========================================================
+   VARIABLES
+   ========================================================= */
+
 :root {
   color-scheme: dark;
 
@@ -25,6 +29,7 @@
 
   --border: rgba(184, 145, 255, .15);
   --border-strong: rgba(184, 145, 255, .3);
+
   --glow: 0 0 24px rgba(155, 92, 255, .2);
   --glow-strong: 0 0 30px rgba(155, 92, 255, .35);
 
@@ -58,6 +63,7 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow-x: hidden;
   background: var(--bg);
   color: var(--text);
@@ -113,10 +119,7 @@ img {
   max-width: 100%;
 }
 
-.hidden {
-  display: none !important;
-}
-
+.hidden,
 [hidden] {
   display: none !important;
 }
@@ -124,6 +127,10 @@ img {
 ::selection {
   background: rgba(155, 92, 255, .4);
   color: #fff;
+}
+
+body.modal-open {
+  overflow: hidden;
 }
 
 /* =========================================================
@@ -588,6 +595,7 @@ img {
   display: flex;
   gap: 16px;
   overflow-x: auto;
+  overflow-y: hidden;
   padding: 3px 2px 16px;
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
@@ -601,8 +609,15 @@ img {
 }
 
 /* =========================================================
-   ESTADO VACÍO
+   ESTADOS DE CARGA Y VACÍO
    ========================================================= */
+
+.loading-state {
+  grid-column: 1 / -1;
+  padding: 45px 20px;
+  color: var(--muted);
+  text-align: center;
+}
 
 .empty-state {
   padding: 55px 20px;
