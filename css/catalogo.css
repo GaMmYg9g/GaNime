@@ -1,18 +1,490 @@
-/* =========================================================
-   GANIME — CARRUSEL DE BIENVENIDA Y PUBLICACIONES
-   Noticias · Informaciones · Eventos
-   ========================================================= */
+
+/* ============================================================
+   GANIME — CATÁLOGO PÚBLICO
+   Tarjetas, cuadrículas, carruseles, favoritos y publicaciones
+   Diseño oscuro / violeta neón
+   ============================================================ */
+
+/* ============================================================
+   VARIABLES
+   ============================================================ */
+
+:root {
+  --catalog-bg: #09080f;
+  --catalog-card: #15121f;
+  --catalog-card-hover: #1d182b;
+  --catalog-border: rgba(166, 112, 255, .18);
+  --catalog-border-hover: rgba(166, 112, 255, .55);
+  --catalog-purple: #a56cff;
+  --catalog-purple-light: #c49aff;
+  --catalog-text: #f5f1ff;
+  --catalog-muted: #a9a0b8;
+  --catalog-gold: #ffd76a;
+  --catalog-danger: #ff5c82;
+  --catalog-radius: 16px;
+  --catalog-shadow: 0 12px 35px rgba(0, 0, 0, .3);
+}
+
+/* ============================================================
+   SECCIONES GENERALES
+   ============================================================ */
+
+#featured-section,
+#recent-section,
+#favorites-section,
+#catalog-section,
+#publications-section {
+  width: 100%;
+  min-width: 0;
+}
+
+#featured-section,
+#recent-section,
+#favorites-section {
+  margin: 0 0 38px;
+}
+
+#catalog-section {
+  scroll-margin-top: 90px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.eyebrow {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: var(--catalog-purple-light);
+  font-size: .7rem;
+  font-weight: 900;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+}
+
+/* ============================================================
+   TÍTULOS DE SECCIÓN
+   ============================================================ */
+
+.section-heading,
+.catalog-heading,
+.favorites-heading,
+.publications-main-heading,
+.publication-group-heading {
+  margin-bottom: 18px;
+}
+
+.section-heading h2,
+.catalog-heading h2,
+.favorites-heading h2,
+.publications-main-heading h2,
+.publication-group-heading h2 {
+  margin: 0;
+  color: var(--catalog-text);
+  font-size: clamp(1.25rem, 3vw, 1.8rem);
+  font-weight: 900;
+  line-height: 1.2;
+}
+
+.section-heading p,
+.catalog-heading p,
+.favorites-heading p,
+.publications-main-heading p,
+.publication-group-heading p {
+  margin: 7px 0 0;
+  color: var(--catalog-muted);
+  font-size: .9rem;
+  line-height: 1.55;
+}
+
+/* ============================================================
+   CUADRÍCULA DEL CATÁLOGO
+   ============================================================ */
+
+#anime-grid,
+.anime-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+  width: 100%;
+  min-width: 0;
+  align-items: stretch;
+}
+
+/* ============================================================
+   TARJETAS DE ANIME
+   ============================================================ */
+
+.anime-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--anime-card-border, var(--catalog-border));
+  border-radius: var(--catalog-radius);
+  background: var(--anime-card-bg, var(--catalog-card));
+  color: var(--anime-card-text, var(--catalog-text));
+  box-shadow: 0 5px 18px rgba(0, 0, 0, .2);
+  transition:
+    transform .22s ease,
+    border-color .22s ease,
+    background .22s ease,
+    box-shadow .22s ease;
+}
+
+.anime-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--anime-card-border, var(--catalog-border-hover));
+  background: var(--anime-card-bg, var(--catalog-card-hover));
+  box-shadow: var(--catalog-shadow);
+}
+
+.anime-card-main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.anime-card-main:focus-visible,
+.card-favorite-button:focus-visible,
+.card-add-button:focus-visible {
+  outline: 2px solid var(--catalog-purple-light);
+  outline-offset: 3px;
+}
+
+/* ============================================================
+   PORTADAS
+   ============================================================ */
+
+.anime-card-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at center, #29203b, #100d18);
+}
+
+.anime-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  transition: transform .35s ease;
+}
+
+.anime-card:hover .anime-card-image img {
+  transform: scale(1.045);
+}
+
+.image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-height: 100px;
+  background:
+    radial-gradient(circle, rgba(165, 108, 255, .2), transparent 65%),
+    #151020;
+  color: var(--catalog-purple-light);
+  font-size: 2.5rem;
+  font-weight: 900;
+}
+
+.anime-badge {
+  position: absolute;
+  top: 9px;
+  left: 9px;
+  z-index: 2;
+  padding: 5px 8px;
+  border: 1px solid rgba(255, 215, 106, .45);
+  border-radius: 6px;
+  background: rgba(20, 15, 28, .9);
+  color: var(--catalog-gold);
+  font-size: .58rem;
+  font-weight: 900;
+  letter-spacing: .08em;
+}
+
+/* ============================================================
+   INFORMACIÓN DE TARJETAS
+   ============================================================ */
+
+.anime-card-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 10px 10px 8px;
+}
+
+.anime-card-info h3 {
+  display: -webkit-box;
+  min-height: 2.5em;
+  margin: 0 0 8px;
+  overflow: hidden;
+  color: var(--anime-card-accent, var(--catalog-text));
+  font-size: .88rem;
+  font-weight: 850;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.anime-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--catalog-muted);
+  font-size: .72rem;
+}
+
+.anime-card-rating {
+  color: var(--catalog-gold);
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.anime-card-type {
+  display: inline-block;
+  align-self: flex-start;
+  max-width: 100%;
+  margin-top: 7px;
+  padding: 4px 7px;
+  overflow: hidden;
+  border: 1px solid rgba(165, 108, 255, .2);
+  border-radius: 5px;
+  background: rgba(165, 108, 255, .08);
+  color: var(--catalog-purple-light);
+  font-size: .65rem;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ============================================================
+   BOTONES DE LAS TARJETAS
+   ============================================================ */
+
+.anime-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px 10px;
+}
+
+.card-favorite-button,
+.card-add-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid var(--catalog-border);
+  border-radius: 9px;
+  background: rgba(165, 108, 255, .08);
+  color: var(--catalog-text);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    transform .2s ease;
+}
+
+.card-favorite-button:hover,
+.card-add-button:hover {
+  transform: translateY(-2px);
+  border-color: var(--catalog-purple);
+  background: rgba(165, 108, 255, .18);
+}
+
+.card-favorite-button.is-favorite {
+  border-color: rgba(255, 92, 130, .4);
+  background: rgba(255, 92, 130, .12);
+  color: var(--catalog-danger);
+}
+
+.card-add-button {
+  border-color: rgba(165, 108, 255, .35);
+  background: rgba(165, 108, 255, .15);
+  color: var(--catalog-purple-light);
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+/* ============================================================
+   TARJETAS COMPACTAS
+   ============================================================ */
+
+.compact-card {
+  width: 100%;
+}
+
+.compact-card .anime-card-info {
+  padding: 9px 9px 7px;
+}
+
+.compact-card .anime-card-info h3 {
+  font-size: .82rem;
+}
+
+.compact-card .anime-card-actions {
+  padding: 0 9px 9px;
+}
+
+/* ============================================================
+   CARRUSELES HORIZONTALES DE ANIMES
+   ============================================================ */
+
+.horizontal-track,
+#featured-list,
+#recent-list,
+#favorites-list,
+.favorites-list {
+  display: grid;
+  grid-auto-columns: minmax(135px, 43%);
+  grid-auto-flow: column;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+  padding: 3px 2px 15px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--catalog-purple) transparent;
+}
+
+.horizontal-track > *,
+#featured-list > *,
+#recent-list > *,
+#favorites-list > *,
+.favorites-list > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+
+.horizontal-track::-webkit-scrollbar,
+#featured-list::-webkit-scrollbar,
+#recent-list::-webkit-scrollbar,
+#favorites-list::-webkit-scrollbar,
+.favorites-list::-webkit-scrollbar {
+  height: 5px;
+}
+
+.horizontal-track::-webkit-scrollbar-thumb,
+#featured-list::-webkit-scrollbar-thumb,
+#recent-list::-webkit-scrollbar-thumb,
+#favorites-list::-webkit-scrollbar-thumb,
+.favorites-list::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: var(--catalog-purple);
+}
+
+/* ============================================================
+   MIS FAVORITOS
+   ============================================================ */
+
+.favorites-section {
+  width: 100%;
+  margin: 0 0 38px;
+  padding: 20px 0;
+}
+
+.favorites-heading {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.favorites-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.favorites-heading .favorite-icon {
+  color: var(--catalog-danger);
+}
+
+.favorites-count {
+  flex: 0 0 auto;
+  padding: 5px 10px;
+  border: 1px solid rgba(255, 92, 130, .25);
+  border-radius: 20px;
+  background: rgba(255, 92, 130, .08);
+  color: var(--catalog-danger);
+  font-size: .75rem;
+  font-weight: 850;
+}
+
+.favorites-empty,
+.favorites-empty-state {
+  padding: 24px 16px;
+  border: 1px dashed rgba(165, 108, 255, .3);
+  border-radius: var(--catalog-radius);
+  background: rgba(165, 108, 255, .045);
+  text-align: center;
+}
+
+.favorites-empty > span,
+.favorites-empty-state > span {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--catalog-danger);
+  font-size: 2rem;
+}
+
+.favorites-empty h3,
+.favorites-empty-state h3 {
+  margin: 0 0 7px;
+  color: var(--catalog-text);
+  font-size: 1rem;
+}
+
+.favorites-empty p,
+.favorites-empty-state p {
+  margin: 0;
+  color: var(--catalog-muted);
+  font-size: .85rem;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   CARRUSEL DE BIENVENIDA Y PUBLICACIONES
+   ============================================================ */
 
 .ganime-welcome-carousel {
   position: relative;
   width: 100%;
+  min-width: 0;
+  margin: 0 auto 32px;
   overflow: hidden;
-  isolation: isolate;
-  margin: 0 0 30px;
-  border: 1px solid rgba(155, 92, 255, .28);
+  border: 1px solid var(--catalog-border);
   border-radius: 20px;
-  background: #100d19;
-  box-shadow: 0 12px 35px rgba(0, 0, 0, .25);
+  background: #100d18;
+  box-shadow: var(--catalog-shadow);
 }
 
 .ganime-carousel-track {
@@ -23,293 +495,303 @@
 
 .ganime-carousel-slide {
   position: relative;
-  display: none;
-  width: 100%;
-  min-height: 250px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  min-height: 310px;
   overflow: hidden;
-  color: #fff;
-  background: #171126;
+  background:
+    radial-gradient(circle at 75% 45%, rgba(165, 108, 255, .2), transparent 55%),
+    #100d18;
 }
 
-.ganime-carousel-slide.active {
-  display: flex;
-  animation: ganime-slide-enter .55s ease both;
-}
-
-@keyframes ganime-slide-enter {
-  from {
-    opacity: .35;
-    transform: scale(1.015);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
+.ganime-carousel-slide[hidden] {
+  display: none !important;
 }
 
 .ganime-carousel-image {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
+  position: relative;
+  min-width: 0;
+  min-height: 310px;
+  overflow: hidden;
+  background: #171022;
+}
+
+.ganime-carousel-image img {
+  display: block;
   width: 100%;
   height: 100%;
+  min-height: 310px;
   object-fit: cover;
   object-position: center;
 }
 
-.ganime-carousel-slide::before {
-  content: "";
+.ganime-carousel-image::after {
   position: absolute;
   inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(
-      90deg,
-      rgba(10, 7, 19, .97) 0%,
-      rgba(10, 7, 19, .84) 38%,
-      rgba(10, 7, 19, .32) 75%,
-      rgba(10, 7, 19, .12) 100%
-    ),
-    linear-gradient(
-      0deg,
-      rgba(10, 7, 19, .55),
-      transparent 55%
-    );
+  background: linear-gradient(
+    90deg,
+    transparent 65%,
+    rgba(16, 13, 24, .75)
+  );
+  content: "";
+  pointer-events: none;
 }
 
 .ganime-carousel-content {
+  position: relative;
+  z-index: 1;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
-  width: min(650px, 75%);
-  min-height: 250px;
-  padding: 35px 40px;
+  min-width: 0;
+  padding: 28px;
 }
 
 .ganime-carousel-type {
   display: inline-flex;
   align-items: center;
-  margin-bottom: 13px;
-  padding: 7px 12px;
-  border: 1px solid rgba(190, 145, 255, .45);
-  border-radius: 7px;
-  background: rgba(111, 57, 181, .35);
-  color: #d9bdff;
-  font-size: 10px;
+  margin-bottom: 12px;
+  padding: 6px 10px;
+  border: 1px solid rgba(165, 108, 255, .4);
+  border-radius: 20px;
+  background: rgba(165, 108, 255, .12);
+  color: var(--catalog-purple-light);
+  font-size: .68rem;
   font-weight: 900;
-  letter-spacing: 1.3px;
+  letter-spacing: .1em;
   text-transform: uppercase;
-  backdrop-filter: blur(8px);
 }
 
 .ganime-carousel-title {
-  max-width: 100%;
+  display: -webkit-box;
   margin: 0 0 12px;
+  overflow: hidden;
   color: #fff;
-  font-size: clamp(22px, 3.2vw, 37px);
+  font-size: clamp(1.35rem, 3vw, 2.3rem);
   font-weight: 950;
-  line-height: 1.15;
-  text-shadow: 0 3px 15px rgba(0, 0, 0, .4);
+  line-height: 1.12;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .ganime-carousel-summary {
-  max-width: 520px;
-  margin: 0 0 22px;
-  color: rgba(245, 239, 255, .83);
-  font-size: 14px;
+  display: -webkit-box;
+  max-width: 580px;
+  margin: 0 0 20px;
+  overflow: hidden;
+  color: #c5bbd4;
+  font-size: .9rem;
   line-height: 1.65;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
 }
 
 .ganime-carousel-read-more {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
   min-height: 42px;
-  padding: 0 19px;
-  border: 1px solid rgba(190, 145, 255, .5);
+  padding: 10px 18px;
+  border: 1px solid var(--catalog-purple);
   border-radius: 9px;
-  background: linear-gradient(135deg, #8744df, #6330b5);
-  color: #fff;
-  font-size: 12px;
-  font-weight: 850;
+  background: var(--catalog-purple);
+  color: #100b18;
+  font-size: .82rem;
+  font-weight: 900;
   text-decoration: none;
   cursor: pointer;
-  transition: .22s ease;
+  transition: transform .2s ease, background .2s ease;
 }
 
 .ganime-carousel-read-more:hover {
   transform: translateY(-2px);
-  border-color: #d7baff;
-  background: linear-gradient(135deg, #a568ff, #7841d4);
-  box-shadow: 0 6px 20px rgba(155, 92, 255, .25);
+  background: var(--catalog-purple-light);
 }
+
+/* Controles */
 
 .ganime-carousel-controls {
   position: absolute;
-  right: 17px;
-  bottom: 17px;
+  right: 15px;
+  bottom: 15px;
   z-index: 5;
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
 }
 
 .ganime-carousel-arrow {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
+  width: 37px;
+  height: 37px;
   padding: 0;
-  border: 1px solid rgba(255, 255, 255, .24);
+  border: 1px solid rgba(255, 255, 255, .25);
   border-radius: 50%;
-  background: rgba(13, 10, 22, .75);
+  background: rgba(12, 9, 18, .8);
   color: #fff;
-  font-size: 18px;
+  font-size: 1.2rem;
   cursor: pointer;
   backdrop-filter: blur(8px);
-  transition: .2s ease;
+  transition: background .2s ease, border-color .2s ease;
 }
 
 .ganime-carousel-arrow:hover {
-  border-color: #b98aff;
-  background: #6330b5;
+  border-color: var(--catalog-purple-light);
+  background: var(--catalog-purple);
 }
 
 .ganime-carousel-indicators {
+  position: absolute;
+  bottom: 26px;
+  left: 28px;
+  z-index: 5;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 }
 
 .ganime-carousel-indicator {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
   padding: 0;
   border: 0;
   border-radius: 20px;
-  background: rgba(255, 255, 255, .4);
+  background: rgba(255, 255, 255, .45);
   cursor: pointer;
-  transition: width .25s ease, background .25s ease;
+  transition: width .2s ease, background .2s ease;
 }
 
-.ganime-carousel-indicator.active {
-  width: 23px;
-  background: #b98aff;
-  box-shadow: 0 0 10px rgba(185, 138, 255, .45);
+.ganime-carousel-indicator.active,
+.ganime-carousel-indicator[aria-current="true"] {
+  width: 24px;
+  background: var(--catalog-purple-light);
 }
 
 .ganime-carousel-progress {
   position: absolute;
+  right: 0;
   bottom: 0;
   left: 0;
-  z-index: 4;
-  width: 100%;
+  z-index: 6;
   height: 3px;
   overflow: hidden;
   background: rgba(255, 255, 255, .1);
 }
 
 .ganime-carousel-progress-bar {
-  display: block;
   width: 0;
   height: 100%;
-  background: linear-gradient(90deg, #8744df, #d0a8ff);
+  background: var(--catalog-purple-light);
 }
 
-.ganime-carousel-slide.active .ganime-carousel-progress-bar {
-  animation: ganime-carousel-progress 5s linear forwards;
-}
-
-@keyframes ganime-carousel-progress {
-  from { width: 0; }
-  to { width: 100%; }
-}
-
-/* Sin publicaciones: bienvenida habitual */
+/* Bienvenida alternativa cuando no hay publicaciones */
 
 .ganime-welcome-fallback {
-  padding: 35px 25px;
-  border: 1px solid rgba(155, 92, 255, .2);
-  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 260px;
+  padding: clamp(24px, 5vw, 55px);
+  border: 1px solid var(--catalog-border);
+  border-radius: 20px;
   background:
-    radial-gradient(circle at 80% 20%, rgba(126, 69, 202, .2), transparent 45%),
-    #100d19;
-  text-align: center;
+    radial-gradient(circle at 85% 20%, rgba(165, 108, 255, .2), transparent 35%),
+    linear-gradient(135deg, #171022, #0c0a12);
 }
 
-.ganime-welcome-fallback h1 {
-  margin: 0 0 10px;
+.ganime-welcome-fallback h1,
+.ganime-welcome-fallback h2 {
+  max-width: 750px;
+  margin: 0 0 12px;
   color: #fff;
-  font-size: clamp(23px, 4vw, 34px);
+  font-size: clamp(2rem, 5vw, 3.5rem);
   font-weight: 950;
+  line-height: 1.08;
 }
 
 .ganime-welcome-fallback p {
+  max-width: 600px;
   margin: 0;
-  color: #aaa0bc;
-  font-size: 14px;
-  line-height: 1.6;
+  color: #c5bbd4;
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
-/* =========================================================
-   TARJETAS DE PUBLICACIONES — COMPATIBILIDAD
-   ========================================================= */
+/* ============================================================
+   PUBLICACIONES
+   ============================================================ */
 
 .publications-section {
   width: 100%;
-  margin: 30px 0;
+  margin: 25px auto 35px;
 }
 
 .publications-inner {
   width: 100%;
+  min-width: 0;
 }
 
 .publications-main-heading {
-  margin: 0 0 20px;
-  color: #fff;
-  font-size: 21px;
-  font-weight: 900;
+  margin-bottom: 22px;
 }
 
 .publication-group {
-  margin-bottom: 28px;
+  margin: 0 0 30px;
 }
 
 .publication-group-heading {
-  margin: 0 0 15px;
-  color: #d4baff;
-  font-size: 17px;
-  font-weight: 850;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.publication-group-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-width: 32px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 20px;
+  background: rgba(165, 108, 255, .1);
+  color: var(--catalog-purple-light);
+  font-size: .8rem;
+  font-weight: 900;
 }
 
 .publication-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 15px;
+  gap: 13px;
 }
 
 .publication-card {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid rgba(155, 92, 255, .2);
+  border: 1px solid var(--catalog-border);
   border-radius: 15px;
-  background: #151323;
-  color: #f7f4ff;
-  transition: .25s ease;
+  background: var(--catalog-card);
+  transition: transform .2s ease, border-color .2s ease;
 }
 
 .publication-card:hover {
   transform: translateY(-3px);
-  border-color: #9b5cff;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, .25);
+  border-color: var(--catalog-border-hover);
 }
 
 .publication-card-button {
-  display: block;
+  display: flex;
+  flex-direction: column;
   width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   background: transparent;
@@ -318,98 +800,163 @@
   cursor: pointer;
 }
 
+.publication-card-button:focus-visible {
+  outline: 2px solid var(--catalog-purple-light);
+  outline-offset: -3px;
+}
+
 .publication-card-image {
-  display: block;
+  position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: #1a1425;
+}
+
+.publication-card-image img {
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
-  background: #211832;
+  transition: transform .3s ease;
+}
+
+.publication-card:hover .publication-card-image img {
+  transform: scale(1.04);
+}
+
+.publication-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  color: var(--catalog-purple-light);
+  font-size: 1.3rem;
+  font-weight: 950;
+  letter-spacing: .2em;
+}
+
+.publication-type-label {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border: 1px solid rgba(165, 108, 255, .35);
+  border-radius: 20px;
+  background: rgba(20, 13, 31, .9);
+  color: var(--catalog-purple-light);
+  font-size: .65rem;
+  font-weight: 900;
+}
+
+.publication-card-image .publication-type-label {
+  position: absolute;
+  bottom: 9px;
+  left: 9px;
+}
+
+.publication-featured-label {
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 9px;
+  border: 1px solid rgba(255, 215, 106, .4);
+  border-radius: 20px;
+  background: rgba(35, 27, 12, .92);
+  color: var(--catalog-gold);
+  font-size: .62rem;
+  font-weight: 950;
+  letter-spacing: .07em;
+}
+
+.publication-card-image .publication-featured-label {
+  position: absolute;
+  top: 9px;
+  right: 9px;
 }
 
 .publication-card-content {
-  padding: 14px;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 12px;
 }
 
-.publication-type-label,
-.publication-featured-label {
-  display: inline-flex;
-  margin-bottom: 9px;
-  padding: 5px 8px;
-  border: 1px solid rgba(155, 92, 255, .3);
-  border-radius: 6px;
-  background: rgba(155, 92, 255, .12);
-  color: #d3b9ff;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: .5px;
-}
-
-.publication-featured-label {
-  margin-left: 5px;
-  border-color: rgba(255, 202, 115, .35);
-  background: rgba(130, 79, 20, .2);
-  color: #ffdda0;
+.publication-card-date {
+  margin-bottom: 7px;
+  color: var(--catalog-muted);
+  font-size: .7rem;
 }
 
 .publication-card-content h3 {
+  display: -webkit-box;
   margin: 0 0 8px;
-  color: #fff;
-  font-size: 14px;
-  font-weight: 850;
-  line-height: 1.4;
+  overflow: hidden;
+  color: var(--catalog-text);
+  font-size: .95rem;
+  font-weight: 900;
+  line-height: 1.3;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 
 .publication-card-content p {
-  margin: 0;
-  color: #aaa2ba;
-  font-size: 12px;
-  line-height: 1.55;
+  display: -webkit-box;
+  margin: 0 0 12px;
+  overflow: hidden;
+  color: var(--catalog-muted);
+  font-size: .8rem;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
 }
 
 .publication-read-more {
-  display: inline-block;
-  margin-top: 12px;
-  color: #bd95ff;
-  font-size: 11px;
-  font-weight: 850;
+  margin-top: auto;
+  color: var(--catalog-purple-light);
+  font-size: .78rem;
+  font-weight: 900;
 }
 
-/* =========================================================
+/* ============================================================
    MODAL DE PUBLICACIONES
-   ========================================================= */
+   ============================================================ */
 
 .publication-modal {
   position: fixed;
   inset: 0;
-  z-index: 9999;
+  z-index: 10020;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding: 16px;
 }
 
-.publication-modal[hidden] {
+.publication-modal.hidden {
   display: none !important;
 }
 
 .publication-modal-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(5, 4, 10, .86);
+  background: rgba(0, 0, 0, .82);
   backdrop-filter: blur(7px);
 }
 
 .publication-modal-dialog {
   position: relative;
   z-index: 1;
-  width: min(720px, 100%);
-  max-height: 90vh;
-  overflow-y: auto;
-  border: 1px solid rgba(155, 92, 255, .3);
+  width: min(760px, 100%);
+  max-height: min(90vh, 900px);
+  overflow: auto;
+  border: 1px solid var(--catalog-border-hover);
   border-radius: 18px;
-  background: #151220;
-  color: #f7f4ff;
-  box-shadow: 0 20px 65px rgba(0, 0, 0, .55);
+  background: #100d18;
+  box-shadow: 0 25px 90px rgba(0, 0, 0, .65);
+  scrollbar-width: thin;
+  scrollbar-color: var(--catalog-purple) transparent;
 }
 
 .publication-modal-close {
@@ -420,106 +967,345 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 37px;
-  height: 37px;
-  margin: 10px 10px -47px 0;
+  width: 38px;
+  height: 38px;
+  margin: 10px 10px -48px 0;
   border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 50%;
-  background: rgba(10, 8, 16, .8);
+  background: rgba(10, 8, 15, .85);
   color: #fff;
-  font-size: 20px;
+  font-size: 1.5rem;
   cursor: pointer;
 }
 
+.publication-modal-close:hover {
+  border-color: var(--catalog-purple-light);
+  background: var(--catalog-purple);
+}
+
+.publication-detail {
+  width: 100%;
+}
+
 .publication-detail-image {
+  width: 100%;
+  max-height: 390px;
+  overflow: hidden;
+  background: #171022;
+}
+
+.publication-detail-image img {
   display: block;
   width: 100%;
-  max-height: 350px;
+  max-height: 390px;
   object-fit: cover;
-  background: #211832;
+  object-position: center;
 }
 
 .publication-detail-content {
-  padding: 23px;
+  padding: clamp(18px, 4vw, 30px);
+}
+
+.publication-detail-labels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
 }
 
 .publication-detail-content h2 {
-  margin: 0 0 13px;
+  margin: 0 0 12px;
   color: #fff;
-  font-size: clamp(21px, 4vw, 29px);
-  line-height: 1.25;
+  font-size: clamp(1.5rem, 4vw, 2.2rem);
+  font-weight: 950;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.publication-detail-date {
+  margin: 0 0 18px;
+  color: var(--catalog-muted);
+  font-size: .82rem;
+}
+
+.publication-event-dates {
+  margin: 16px 0;
+  padding: 13px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 10px;
+  background: rgba(165, 108, 255, .06);
+}
+
+.publication-event-dates p {
+  margin: 4px 0;
+  color: #d8cde8;
+  font-size: .85rem;
+}
+
+.publication-location {
+  margin: 14px 0;
+  color: #d8cde8;
+  font-size: .87rem;
+  line-height: 1.5;
+}
+
+.publication-detail-summary {
+  margin: 18px 0;
+  color: #e5d9f5;
+  font-size: 1rem;
+  font-weight: 650;
+  line-height: 1.65;
 }
 
 .publication-detail-body {
-  margin-top: 18px;
-  color: #d0c9dc;
-  font-size: 14px;
+  margin: 18px 0 25px;
+  color: #c8bfd5;
+  font-size: .92rem;
   line-height: 1.8;
   overflow-wrap: anywhere;
 }
 
-.publication-event-dates,
-.publication-location {
-  margin-top: 12px;
-  color: #c5a5ff;
-  font-size: 12px;
+.publication-share-button {
+  width: 100%;
+  max-width: 260px;
+}
+
+/* ============================================================
+   ESTADOS DE CARGA Y VACÍO
+   ============================================================ */
+
+.loading-state,
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 35px 18px;
+  border: 1px solid var(--catalog-border);
+  border-radius: 14px;
+  background: rgba(165, 108, 255, .045);
+  color: var(--catalog-muted);
+  text-align: center;
+}
+
+.empty-state > span {
+  display: block;
+  margin-bottom: 10px;
+  color: var(--catalog-purple-light);
+  font-size: 2rem;
+  font-weight: 900;
+}
+
+.empty-state h3 {
+  margin: 0 0 8px;
+  color: var(--catalog-text);
+  font-size: 1.1rem;
+}
+
+.empty-state p {
+  margin: 0;
+  font-size: .85rem;
   line-height: 1.6;
 }
 
-.publication-share-button {
+.loading-state {
+  animation: catalog-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes catalog-pulse {
+  50% {
+    opacity: .5;
+  }
+}
+
+/* ============================================================
+   PAGINACIÓN Y BOTONES GENERALES
+   ============================================================ */
+
+#load-more {
+  display: block;
+  min-width: 160px;
+  margin: 25px auto;
+}
+
+.primary-button,
+.secondary-button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: 8px;
   min-height: 42px;
-  margin-top: 22px;
-  padding: 0 17px;
-  border: 1px solid rgba(155, 92, 255, .4);
+  padding: 10px 16px;
   border-radius: 9px;
-  background: rgba(155, 92, 255, .16);
-  color: #e0ccff;
-  font-size: 12px;
-  font-weight: 800;
+  font-size: .85rem;
+  font-weight: 850;
+  text-align: center;
+  text-decoration: none;
   cursor: pointer;
+  transition:
+    transform .2s ease,
+    background .2s ease,
+    border-color .2s ease;
 }
 
-.publication-share-button:hover {
-  background: rgba(155, 92, 255, .3);
+.primary-button {
+  border: 1px solid var(--catalog-purple);
+  background: var(--catalog-purple);
+  color: #100b18;
 }
 
-/* =========================================================
-   TABLET Y ESCRITORIO
-   ========================================================= */
+.primary-button:hover {
+  transform: translateY(-2px);
+  background: var(--catalog-purple-light);
+}
 
-@media (min-width: 600px) {
-  .ganime-carousel-track,
-  .ganime-carousel-slide {
-    min-height: 310px;
+.secondary-button {
+  border: 1px solid var(--catalog-border-hover);
+  background: rgba(165, 108, 255, .1);
+  color: var(--catalog-purple-light);
+}
+
+.secondary-button:hover {
+  transform: translateY(-2px);
+  background: rgba(165, 108, 255, .2);
+}
+
+/* ============================================================
+   NOTIFICACIONES
+   ============================================================ */
+
+#toast-container {
+  position: fixed;
+  right: 15px;
+  bottom: 85px;
+  z-index: 11000;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: min(340px, calc(100% - 30px));
+  pointer-events: none;
+}
+
+.toast {
+  padding: 13px 16px;
+  border: 1px solid var(--catalog-border-hover);
+  border-radius: 11px;
+  background: #1b1528;
+  color: #fff;
+  font-size: .84rem;
+  line-height: 1.45;
+  box-shadow: var(--catalog-shadow);
+  animation: toast-appear .25s ease;
+}
+
+@keyframes toast-appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
   }
 
-  .ganime-carousel-content {
-    min-height: 310px;
-    padding: 42px 48px;
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ============================================================
+   RESPONSIVE — TABLETS
+   ============================================================ */
+
+@media (min-width: 600px) {
+  #anime-grid,
+  .anime-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .horizontal-track,
+  #featured-list,
+  #recent-list,
+  #favorites-list,
+  .favorites-list {
+    grid-auto-columns: minmax(155px, 28%);
+    gap: 15px;
   }
 
   .publication-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 19px;
+    gap: 16px;
   }
 
-  .publication-card-content {
-    padding: 16px;
+  .anime-card-info h3 {
+    font-size: .95rem;
+  }
+
+  .anime-card-actions {
+    padding: 0 12px 12px;
+  }
+
+  .ganime-carousel-slide {
+    min-height: 340px;
+  }
+
+  .ganime-carousel-image,
+  .ganime-carousel-image img {
+    min-height: 340px;
   }
 }
 
+/* ============================================================
+   RESPONSIVE — ESCRITORIO
+   ============================================================ */
+
 @media (min-width: 950px) {
-  .ganime-carousel-track,
-  .ganime-carousel-slide {
-    min-height: 360px;
+  #anime-grid,
+  .anime-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
   }
 
-  .ganime-carousel-content {
-    min-height: 360px;
-    padding: 50px 58px;
+  .horizontal-track,
+  #featured-list,
+  #recent-list,
+  #favorites-list,
+  .favorites-list {
+    grid-auto-columns: minmax(165px, 20%);
+    gap: 17px;
+  }
+
+  .publication-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+  }
+
+  .anime-card-info {
+    padding: 12px;
+  }
+
+  .anime-card-info h3 {
+    font-size: 1rem;
+  }
+
+  .ganime-carousel-slide {
+    min-height: 390px;
+  }
+
+  .ganime-carousel-image,
+  .ganime-carousel-image img {
+    min-height: 390px;
+  }
+}
+
+@media (min-width: 1300px) {
+  #anime-grid,
+  .anime-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .horizontal-track,
+  #featured-list,
+  #recent-list,
+  #favorites-list,
+  .favorites-list {
+    grid-auto-columns: minmax(175px, 17%);
   }
 
   .publication-grid {
@@ -527,125 +1313,167 @@
   }
 }
 
-/* =========================================================
-   MÓVILES
-   ========================================================= */
+/* ============================================================
+   RESPONSIVE — MÓVILES
+   ============================================================ */
 
 @media (max-width: 599px) {
-  .ganime-welcome-carousel {
-    border-radius: 15px;
-    margin-bottom: 24px;
+  .section-heading,
+  .catalog-heading,
+  .favorites-heading {
+    margin-bottom: 13px;
   }
 
-  .ganime-carousel-track,
+  .horizontal-track,
+  #featured-list,
+  #recent-list,
+  #favorites-list,
+  .favorites-list {
+    grid-auto-columns: minmax(130px, 43%);
+    gap: 11px;
+  }
+
+  .anime-card {
+    border-radius: 13px;
+  }
+
+  .anime-card-info {
+    padding: 8px;
+  }
+
+  .anime-card-info h3 {
+    font-size: .82rem;
+  }
+
+  .anime-card-actions {
+    padding: 0 8px 8px;
+  }
+
+  .card-favorite-button,
+  .card-add-button {
+    width: 33px;
+    height: 32px;
+  }
+
+  .publication-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .publication-card-content {
+    padding: 9px;
+  }
+
+  .publication-card-content h3 {
+    font-size: .83rem;
+  }
+
+  .publication-card-content p {
+    font-size: .74rem;
+  }
+
   .ganime-carousel-slide {
-    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .ganime-carousel-image {
+    min-height: 0;
+    height: 210px;
+  }
+
+  .ganime-carousel-image img {
+    min-height: 0;
+    height: 210px;
+  }
+
+  .ganime-carousel-image::after {
+    background: linear-gradient(
+      0deg,
+      #100d18,
+      transparent 65%
+    );
   }
 
   .ganime-carousel-content {
-    justify-content: flex-end;
-    width: 100%;
-    min-height: 280px;
-    padding: 25px 20px 55px;
-  }
-
-  .ganime-carousel-slide::before {
-    background:
-      linear-gradient(
-        0deg,
-        rgba(10, 7, 19, .98) 0%,
-        rgba(10, 7, 19, .78) 48%,
-        rgba(10, 7, 19, .12) 100%
-      );
-  }
-
-  .ganime-carousel-type {
-    margin-bottom: 9px;
-    font-size: 9px;
+    padding: 15px 17px 60px;
   }
 
   .ganime-carousel-title {
-    margin-bottom: 8px;
-    font-size: 23px;
+    font-size: 1.45rem;
   }
 
   .ganime-carousel-summary {
-    margin-bottom: 15px;
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: .82rem;
+    -webkit-line-clamp: 3;
   }
 
-  .ganime-carousel-read-more {
-    min-height: 38px;
-    font-size: 11px;
+  .ganime-carousel-indicators {
+    bottom: 23px;
+    left: 17px;
   }
 
   .ganime-carousel-controls {
     right: 12px;
     bottom: 12px;
-    gap: 7px;
   }
 
   .ganime-carousel-arrow {
-    width: 31px;
-    height: 31px;
-    font-size: 15px;
+    width: 33px;
+    height: 33px;
   }
 
-  .ganime-carousel-indicator {
-    width: 6px;
-    height: 6px;
-  }
-
-  .ganime-carousel-indicator.active {
-    width: 18px;
-  }
-
-  .publication-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  .publication-card-content {
-    padding: 11px;
-  }
-
-  .publication-card-content h3 {
-    font-size: 12px;
-  }
-
-  .publication-card-content p {
-    font-size: 10px;
+  .ganime-welcome-fallback {
+    min-height: 230px;
+    padding: 25px 20px;
   }
 
   .publication-modal {
-    padding: 9px;
+    padding: 8px;
   }
 
   .publication-modal-dialog {
     max-height: 94vh;
-    border-radius: 14px;
+    border-radius: 13px;
+  }
+
+  .publication-detail-image,
+  .publication-detail-image img {
+    max-height: 240px;
   }
 
   .publication-detail-content {
-    padding: 17px;
+    padding: 18px;
   }
 
-  .publication-detail-body {
-    font-size: 13px;
+  #toast-container {
+    right: 10px;
+    bottom: 80px;
+    width: calc(100% - 20px);
   }
 }
 
-/* =========================================================
+/* ============================================================
    ACCESIBILIDAD
-   ========================================================= */
+   ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
-  .ganime-carousel-slide,
-  .ganime-carousel-slide.active,
-  .ganime-carousel-progress-bar,
-  .publication-card {
-    animation: none !important;
-    transition: none !important;
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
   }
+}
+
+.anime-card button:focus-visible,
+.publication-card-button:focus-visible,
+.ganime-carousel-arrow:focus-visible,
+.ganime-carousel-indicator:focus-visible,
+.ganime-carousel-read-more:focus-visible {
+  outline: 2px solid var(--catalog-purple-light);
+  outline-offset: 3px;
 }
