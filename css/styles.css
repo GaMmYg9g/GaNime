@@ -45,6 +45,69 @@
 }
 
 /* =========================================================
+   MODO CLARO
+   ========================================================= */
+
+body.light-theme {
+  color-scheme: light;
+
+  --bg: #f5f3fa;
+  --bg-soft: #eeebf5;
+  --surface: #ffffff;
+  --surface-2: #f0edf7;
+  --surface-3: #e7e1f2;
+
+  --text: #211a30;
+  --text-soft: #514765;
+  --muted: #817790;
+
+  --border: rgba(105, 65, 160, .14);
+  --border-strong: rgba(105, 65, 160, .28);
+
+  --glow: 0 0 20px rgba(120, 65, 210, .10);
+  --glow-strong: 0 0 26px rgba(120, 65, 210, .18);
+}
+
+body.light-theme .main-header {
+  background: rgba(255, 255, 255, .90);
+}
+
+body.light-theme .bottom-navigation {
+  background: rgba(255, 255, 255, .94);
+}
+
+body.light-theme .app-background {
+  background:
+    radial-gradient(
+      ellipse at 15% 5%,
+      rgba(155, 92, 255, .09),
+      transparent 35%
+    ),
+    radial-gradient(
+      ellipse at 90% 30%,
+      rgba(99, 217, 255, .07),
+      transparent 32%
+    ),
+    var(--bg);
+}
+
+body.light-theme .hero-content p {
+  color: #e5d9f7;
+}
+
+body.light-theme .modal-backdrop {
+  background: rgba(20, 13, 32, .62);
+}
+
+body.light-theme .modal-close {
+  background: var(--surface);
+}
+
+body.light-theme .empty-state {
+  background: rgba(255, 255, 255, .65);
+}
+
+/* =========================================================
    REINICIO GENERAL
    ========================================================= */
 
@@ -72,6 +135,9 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  transition:
+    background-color .25s ease,
+    color .25s ease;
 }
 
 body,
@@ -131,6 +197,7 @@ img {
 
 body.modal-open {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 
 /* =========================================================
@@ -655,7 +722,10 @@ body.modal-open {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    18px
+    max(18px, env(safe-area-inset-bottom));
 }
 
 .modal-backdrop {
@@ -673,13 +743,17 @@ body.modal-open {
   width: min(100%, 850px);
   max-height: 90vh;
   max-height: 90dvh;
+  overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   background: var(--surface);
+  color: var(--text);
   box-shadow: 0 25px 90px rgba(0, 0, 0, .6);
   animation: modal-in .25s ease;
+  scrollbar-width: thin;
+  scrollbar-color: var(--purple-dark) transparent;
 }
 
 .cart-dialog {
@@ -983,6 +1057,17 @@ body.modal-open {
 
   .cart-dialog {
     padding: 22px;
+  }
+
+  .modal {
+    align-items: center;
+    padding: 12px;
+  }
+
+  .modal-dialog,
+  .cart-dialog {
+    max-height: 92vh;
+    max-height: 92dvh;
   }
 
   .main-footer {
