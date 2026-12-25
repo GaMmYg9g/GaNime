@@ -8,7 +8,11 @@
 import CONFIG from "./config.js";
 import { db } from "./supabase.js";
 
-const PAGE_SIZE = CONFIG.catalogo?.porPagina || 24;
+const PAGE_SIZE = Math.max(
+  1,
+  Number(CONFIG.catalogo?.porPagina) || 24
+);
+
 const CART_STORAGE_KEY = "ganime_cart";
 const FAVORITES_STORAGE_KEY = "ganime_favorites";
 const THEME_STORAGE_KEY = "ganime_theme";
@@ -23,8 +27,55 @@ let animes = [];
 let filteredAnimes = [];
 let currentType = "todos";
 let currentPage = 1;
+
 let cart = loadCart();
 let favorites = loadFavorites();
+
+// ============================================================
+// ALMACENAMIENTO SEGURO
+// ============================================================
+
+function readStorage(key, fallback = null) {
+  try {
+    const value = localStorage.getItem(key);
+
+    if (value === null) return fallback;
+
+    return JSON.parse(value);
+  } catch (error) {
+    console.warn(`GaNime: no se pudo leer ${key}.`, error);
+    return fallback;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch (error) {
+    console.warn(`GaNime: no se pudo guardar ${key}.`, error);
+    showToast("No se pudieron guardar los cambios en este dispositivo.");
+    return false;
+  }
+}
+
+function readThemeStorage() {
+  try {
+    return localStorage.getItem(THEME_STORAGE_KEY);
+  } catch (error) {
+    console.warn("GaNime: no se pudo leer el tema.", error);
+    return null;
+  }
+}
+
+function writeThemeStorage(value) {
+  try {
+    localStorage.setItem(THEME_STORAGE_KEY, value);
+  } catch (error) {
+    console.warn("GaNime: no se pudo guardar el tema.", error);
+    showToast("No se pudo guardar el tema seleccionado.");
+  }
+}
 
 // ============================================================
 // UTILIDADES
@@ -49,10 +100,12 @@ function normalize(value = "") {
 }
 
 function safeImage(url) {
-  if (!url) return "";
+  if (typeof url !== "string" || !url.trim()) {
+    return "";
+  }
 
   try {
-    const parsed = new URL(url, window.location.href);
+    const parsed = new URL(url.trim(), window.location.href);
 
     return ["http:", "https:"].includes(parsed.protocol)
       ? parsed.href
@@ -63,7 +116,7 @@ function safeImage(url) {
 }
 
 function getImage(anime) {
-  return safeImage(anime.portada_url);
+  return safeImage(anime?.portada_url);
 }
 
 function safeColor(value) {
@@ -84,7 +137,7 @@ function safeColor(value) {
 
 function firstColor(anime, fields) {
   for (const field of fields) {
-    const color = safeColor(anime[field]);
+    const color = safeColor(anime?.[field]);
 
     if (color) return color;
   }
@@ -130,27 +183,19 @@ function getAnimeCardStyle(anime) {
   const styles = [];
 
   if (colors.background) {
-    styles.push(
-      `--anime-card-bg:${colors.background}`
-    );
+    styles.push(`--anime-card-bg:${colors.background}`);
   }
 
   if (colors.text) {
-    styles.push(
-      `--anime-card-text:${colors.text}`
-    );
+    styles.push(`--anime-card-text:${colors.text}`);
   }
 
   if (colors.accent) {
-    styles.push(
-      `--anime-card-accent:${colors.accent}`
-    );
+    styles.push(`--anime-card-accent:${colors.accent}`);
   }
 
   if (colors.border) {
-    styles.push(
-      `--anime-card-border:${colors.border}`
-    );
+    styles.push(`--anime-card-border:${colors.border}`);
   }
 
   return styles.join(";");
@@ -165,11 +210,24 @@ function formatRating(value) {
 }
 
 function getAnimeYear(anime) {
-  return anime.year || anime.anio || anime.año || "Sin año";
+  return anime?.year ||
+    anime?.anio ||
+    anime?.año ||
+    "Sin año";
+}
+
+function getTimestamp(value) {
+  if (!value) return 0;
+
+  const timestamp = new Date(value).getTime();
+
+  return Number.isFinite(timestamp) ? timestamp : 0;
 }
 
 function isFavorite(id) {
-  return favorites.some(item => String(item) === String(id));
+  return favorites.some(
+    item => String(item) === String(id)
+  );
 }
 
 function showToast(message, duration = 3000) {
@@ -177,12 +235,45 @@ function showToast(message, duration = 3000) {
   if (!container) return;
 
   const toast = document.createElement("div");
+
   toast.className = "toast";
-  toast.textContent = message;
+  toast.textContent = String(message);
 
   container.appendChild(toast);
 
-  setTimeout(() => toast.remove(), duration);
+  window.setTimeout(() => {
+    toast.remove();
+  }, duration);
+}
+
+// ============================================================
+// IMÁGENES: MANEJO DE ERRORES
+// ============================================================
+
+function initializeImageHandling() {
+  document.addEventListener("error", event => {
+    const image = event.target;
+
+    if (!(image instanceof HTMLImageElement)) return;
+
+    if (image.dataset.fallbackApplied === "true") return;
+
+    image.dataset.fallbackApplied = "true";
+
+    const placeholder = document.createElement("div");
+
+    placeholder.className = "image-placeholder";
+    placeholder.textContent = "ア";
+
+    if (image.parentElement?.classList.contains("anime-card-image")) {
+      image.replaceWith(placeholder);
+      return;
+    }
+
+    if (image.parentElement?.classList.contains("anime-detail-cover")) {
+      image.replaceWith(placeholder);
+    }
+  }, true);
 }
 
 // ============================================================
@@ -191,6 +282,7 @@ function showToast(message, duration = 3000) {
 
 async function loadAnimes() {
   const grid = $("#anime-grid");
+  const retryButton = $("#retry-loading");
 
   if (grid) {
     grid.innerHTML = `
@@ -199,6 +291,8 @@ async function loadAnimes() {
       </div>
     `;
   }
+
+  retryButton?.removeEventListener("click", loadAnimes);
 
   try {
     const { data, error } = await db
@@ -228,7 +322,9 @@ async function loadAnimes() {
         <div class="empty-state">
           <span>!</span>
           <h3>No se pudo cargar el catálogo</h3>
-          <p>${escapeHTML(error.message || "Comprueba la conexión.")}</p>
+          <p>${escapeHTML(
+            error?.message || "Comprueba tu conexión e inténtalo nuevamente."
+          )}</p>
 
           <button class="secondary-button" id="retry-loading">
             Reintentar
@@ -254,11 +350,15 @@ function populateGenres() {
   const previousValue = select.value;
 
   const genres = [
-    ...new Set(animes.flatMap(anime =>
-      Array.isArray(anime.categorias)
-        ? anime.categorias
-        : []
-    ))
+    ...new Set(
+      animes.flatMap(anime =>
+        Array.isArray(anime.categorias)
+          ? anime.categorias.filter(
+              genre => typeof genre === "string" && genre.trim()
+            )
+          : []
+      )
+    )
   ].sort((a, b) => a.localeCompare(b, "es"));
 
   select.innerHTML = `
@@ -281,8 +381,15 @@ function populateGenres() {
 // ============================================================
 
 function applyFilters() {
-  const search = normalize($("#search-input")?.value || "");
+  const searchEnabled =
+    CONFIG.catalogo?.busquedaActiva !== false;
+
+  const search = searchEnabled
+    ? normalize($("#search-input")?.value || "")
+    : "";
+
   const genre = $("#genre-filter")?.value || "";
+
   const sort = $("#sort-filter")?.value ||
     CONFIG.catalogo?.ordenInicial ||
     "recientes";
@@ -315,29 +422,40 @@ function applyFilters() {
   switch (sort) {
     case "valoracion":
       filteredAnimes.sort(
-        (a, b) => Number(b.valoracion || 0) - Number(a.valoracion || 0)
+        (a, b) =>
+          (Number(b.valoracion) || 0) -
+          (Number(a.valoracion) || 0)
       );
       break;
 
     case "nombre":
       filteredAnimes.sort(
-        (a, b) => (a.titulo || "").localeCompare(b.titulo || "", "es")
+        (a, b) =>
+          String(a.titulo || "").localeCompare(
+            String(b.titulo || ""),
+            "es"
+          )
       );
       break;
 
     case "antiguos":
       filteredAnimes.sort(
-        (a, b) => new Date(a.created_at) - new Date(b.created_at)
+        (a, b) =>
+          getTimestamp(a.created_at) -
+          getTimestamp(b.created_at)
       );
       break;
 
     default:
       filteredAnimes.sort(
-        (a, b) => new Date(b.created_at) - new Date(a.created_at)
+        (a, b) =>
+          getTimestamp(b.created_at) -
+          getTimestamp(a.created_at)
       );
   }
 
   currentPage = 1;
+
   renderCatalog();
 }
 
@@ -346,7 +464,7 @@ function applyFilters() {
 // ============================================================
 
 function getAnimeType(anime) {
-  const type = normalize(anime.tipo || "serie");
+  const type = normalize(anime?.tipo || "serie");
 
   const equivalences = {
     "tv": "serie",
@@ -384,13 +502,19 @@ function getSelectedType() {
     "tv": "serie",
     "series": "serie",
     "serie": "serie",
+
     "movie": "pelicula",
     "movies": "pelicula",
     "film": "pelicula",
     "pelicula": "pelicula",
     "peliculas": "pelicula",
+
     "ova": "ova",
     "ovas": "ova",
+
+    "ona": "ona",
+    "onas": "ona",
+
     "special": "especial",
     "especial": "especial",
     "especiales": "especial"
@@ -400,8 +524,10 @@ function getSelectedType() {
 }
 
 function getAnimeGenres(anime) {
-  return Array.isArray(anime.categorias)
-    ? anime.categorias
+  return Array.isArray(anime?.categorias)
+    ? anime.categorias.filter(
+        genre => typeof genre === "string"
+      )
     : [];
 }
 
@@ -415,6 +541,8 @@ function createAnimeCard(anime, compact = false) {
   const rating = formatRating(anime.valoracion);
   const style = getAnimeCardStyle(anime);
 
+  const title = anime.titulo || "Sin título";
+
   return `
     <article
       class="anime-card ${compact ? "compact-card" : ""}"
@@ -426,7 +554,8 @@ function createAnimeCard(anime, compact = false) {
         class="anime-card-main"
         data-action="open-anime"
         data-id="${escapeHTML(anime.id)}"
-        aria-label="Ver información de ${escapeHTML(anime.titulo)}"
+        aria-label="Ver información de ${escapeHTML(title)}"
+        type="button"
       >
 
         <div class="anime-card-image">
@@ -435,8 +564,9 @@ function createAnimeCard(anime, compact = false) {
             ? `
               <img
                 src="${escapeHTML(image)}"
-                alt="${escapeHTML(anime.titulo)}"
+                alt="${escapeHTML(title)}"
                 loading="lazy"
+                decoding="async"
               >
             `
             : `
@@ -453,7 +583,7 @@ function createAnimeCard(anime, compact = false) {
 
         <div class="anime-card-info">
 
-          <h3>${escapeHTML(anime.titulo || "Sin título")}</h3>
+          <h3>${escapeHTML(title)}</h3>
 
           <div class="anime-card-meta">
             <span>${escapeHTML(getAnimeYear(anime))}</span>
@@ -480,6 +610,7 @@ function createAnimeCard(anime, compact = false) {
           aria-label="${favorite ? "Quitar de favoritos" : "Agregar a favoritos"}"
           aria-pressed="${favorite}"
           title="${favorite ? "Quitar de favoritos" : "Me gusta"}"
+          type="button"
         >
           ${favorite ? "♥" : "♡"}
         </button>
@@ -494,6 +625,7 @@ function createAnimeCard(anime, compact = false) {
           data-id="${escapeHTML(anime.id)}"
           aria-label="Agregar a mis pedidos"
           title="Agregar a mis pedidos"
+          type="button"
         >
           ＋
         </button>
@@ -555,7 +687,9 @@ function renderFeatured() {
     return;
   }
 
-  const featured = animes.filter(anime => anime.destacado);
+  const featured = animes.filter(
+    anime => anime.destacado === true
+  );
 
   list.innerHTML = featured
     .map(anime => createAnimeCard(anime, true))
@@ -584,7 +718,8 @@ function renderRecent() {
 
   const recent = [...animes]
     .sort((a, b) =>
-      new Date(b.created_at) - new Date(a.created_at)
+      getTimestamp(b.created_at) -
+      getTimestamp(a.created_at)
     )
     .slice(0, 10);
 
@@ -595,6 +730,26 @@ function renderRecent() {
   section?.classList.toggle(
     "hidden",
     recent.length === 0
+  );
+}
+
+// ============================================================
+// CONTROL DE MODALES
+// ============================================================
+
+function updateModalState() {
+  const animeModal = $("#anime-modal");
+  const cartModal = $("#cart-modal");
+
+  const animeOpen =
+    animeModal && !animeModal.classList.contains("hidden");
+
+  const cartOpen =
+    cartModal && !cartModal.classList.contains("hidden");
+
+  document.body.classList.toggle(
+    "modal-open",
+    Boolean(animeOpen || cartOpen)
   );
 }
 
@@ -628,9 +783,17 @@ function openAnime(id) {
     : [];
 
   const detailStyle = [
-    colors.background ? `--anime-detail-bg:${colors.background}` : "",
-    colors.text ? `--anime-detail-text:${colors.text}` : "",
-    colors.accent ? `--anime-detail-accent:${colors.accent}` : ""
+    colors.background
+      ? `--anime-detail-bg:${colors.background}`
+      : "",
+
+    colors.text
+      ? `--anime-detail-text:${colors.text}`
+      : "",
+
+    colors.accent
+      ? `--anime-detail-accent:${colors.accent}`
+      : ""
   ].filter(Boolean).join(";");
 
   detail.innerHTML = `
@@ -643,7 +806,8 @@ function openAnime(id) {
         <div class="anime-detail-cover">
           <img
             src="${escapeHTML(image)}"
-            alt="${escapeHTML(anime.titulo)}"
+            alt="${escapeHTML(anime.titulo || "Portada del anime")}"
+            decoding="async"
           >
         </div>
       ` : ""}
@@ -741,7 +905,7 @@ function openAnime(id) {
 
             ${downloads.map((download, index) => {
               const url = safeImage(
-                download.url || download.link || ""
+                download?.url || download?.link || ""
               );
 
               return url ? `
@@ -780,6 +944,7 @@ function openAnime(id) {
             class="primary-button anime-detail-cart"
             data-action="add-cart"
             data-id="${escapeHTML(anime.id)}"
+            type="button"
           >
             ＋ Agregar a mis pedidos
           </button>
@@ -789,6 +954,7 @@ function openAnime(id) {
             data-action="toggle-favorite"
             data-id="${escapeHTML(anime.id)}"
             aria-pressed="${favorite}"
+            type="button"
           >
             ${favorite ? "♥ En favoritos" : "♡ Me gusta"}
           </button>
@@ -802,7 +968,7 @@ function openAnime(id) {
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
 
-  document.body.classList.add("modal-open");
+  updateModalState();
 }
 
 function closeAnimeModal() {
@@ -812,7 +978,7 @@ function closeAnimeModal() {
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
 
-  document.body.classList.remove("modal-open");
+  updateModalState();
 }
 
 // ============================================================
@@ -820,22 +986,24 @@ function closeAnimeModal() {
 // ============================================================
 
 function loadFavorites() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(FAVORITES_STORAGE_KEY)
-    );
+  const saved = readStorage(FAVORITES_STORAGE_KEY, []);
 
-    return Array.isArray(saved) ? saved : [];
+  if (!Array.isArray(saved)) return [];
 
-  } catch {
-    return [];
-  }
+  return [
+    ...new Set(
+      saved.filter(item =>
+        typeof item === "string" ||
+        typeof item === "number"
+      )
+    )
+  ];
 }
 
 function saveFavorites() {
-  localStorage.setItem(
+  writeStorage(
     FAVORITES_STORAGE_KEY,
-    JSON.stringify(favorites)
+    favorites
   );
 }
 
@@ -855,6 +1023,7 @@ function toggleFavorite(id) {
 
   } else {
     favorites.push(id);
+
     showToast("Anime agregado a favoritos.");
   }
 
@@ -864,7 +1033,9 @@ function toggleFavorite(id) {
   renderFeatured();
   renderRecent();
 
-  if (!$("#anime-modal")?.classList.contains("hidden")) {
+  const modal = $("#anime-modal");
+
+  if (modal && !modal.classList.contains("hidden")) {
     openAnime(id);
   }
 }
@@ -874,22 +1045,40 @@ function toggleFavorite(id) {
 // ============================================================
 
 function loadCart() {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(CART_STORAGE_KEY)
+  const saved = readStorage(CART_STORAGE_KEY, []);
+
+  if (!Array.isArray(saved)) return [];
+
+  const validItems = saved.filter(item =>
+    item &&
+    (typeof item.id === "string" ||
+      typeof item.id === "number")
+  );
+
+  // Evita duplicados en carritos antiguos.
+  const uniqueItems = [];
+
+  for (const item of validItems) {
+    const alreadyExists = uniqueItems.some(
+      existing => String(existing.id) === String(item.id)
     );
 
-    return Array.isArray(saved) ? saved : [];
+    if (alreadyExists) continue;
 
-  } catch {
-    return [];
+    uniqueItems.push({
+      id: item.id,
+      titulo: String(item.titulo || "Anime"),
+      portada_url: safeImage(item.portada_url || "")
+    });
   }
+
+  return uniqueItems;
 }
 
 function saveCart() {
-  localStorage.setItem(
+  writeStorage(
     CART_STORAGE_KEY,
-    JSON.stringify(cart)
+    cart
   );
 
   renderCart();
@@ -902,28 +1091,38 @@ function addToCart(id) {
 
   if (!anime) return;
 
-  if (!cart.some(item => String(item.id) === String(id))) {
-    cart.push({
-      id: anime.id,
-      titulo: anime.titulo,
-      portada_url: anime.portada_url || ""
-    });
+  const alreadyExists = cart.some(
+    item => String(item.id) === String(id)
+  );
 
-    saveCart();
-
-    showToast("Anime agregado a tus pedidos.");
-
-  } else {
+  if (alreadyExists) {
     showToast("Este anime ya está en tus pedidos.");
+    return;
   }
+
+  cart.push({
+    id: anime.id,
+    titulo: anime.titulo || "Sin título",
+    portada_url: getImage(anime)
+  });
+
+  saveCart();
+
+  showToast("Anime agregado a tus pedidos.");
 }
 
 function removeFromCart(id) {
+  const previousLength = cart.length;
+
   cart = cart.filter(
     item => String(item.id) !== String(id)
   );
 
+  if (cart.length === previousLength) return;
+
   saveCart();
+
+  showToast("Anime eliminado de tus pedidos.");
 }
 
 function renderCart() {
@@ -960,7 +1159,9 @@ function renderCart() {
       <button
         data-action="remove-cart"
         data-id="${escapeHTML(item.id)}"
-        aria-label="Eliminar"
+        aria-label="Eliminar ${escapeHTML(item.titulo)}"
+        title="Eliminar"
+        type="button"
       >
         ×
       </button>
@@ -988,7 +1189,7 @@ function openCart() {
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
 
-  document.body.classList.add("modal-open");
+  updateModalState();
 }
 
 function closeCart() {
@@ -998,7 +1199,7 @@ function closeCart() {
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
 
-  document.body.classList.remove("modal-open");
+  updateModalState();
 }
 
 // ============================================================
@@ -1033,7 +1234,15 @@ function sendWhatsAppOrder() {
   const url =
     `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 
-  window.open(url, "_blank", "noopener,noreferrer");
+  const whatsappWindow = window.open(
+    url,
+    "_blank",
+    "noopener,noreferrer"
+  );
+
+  if (!whatsappWindow) {
+    showToast("No se pudo abrir WhatsApp. Comprueba el bloqueo de ventanas emergentes.");
+  }
 }
 
 // ============================================================
@@ -1041,14 +1250,19 @@ function sendWhatsAppOrder() {
 // ============================================================
 
 function initializeTheme() {
-  const saved = localStorage.getItem(THEME_STORAGE_KEY);
+  const saved = readThemeStorage();
 
-  if (saved === "light") {
-    document.body.classList.add("light-theme");
+  const shouldUseLightTheme =
+    saved === "light" ||
+    (
+      saved !== "dark" &&
+      CONFIG.apariencia?.temaInicial === "claro"
+    );
 
-  } else if (CONFIG.apariencia?.temaInicial === "claro") {
-    document.body.classList.add("light-theme");
-  }
+  document.body.classList.toggle(
+    "light-theme",
+    shouldUseLightTheme
+  );
 }
 
 function toggleTheme() {
@@ -1058,7 +1272,7 @@ function toggleTheme() {
     ? "light"
     : "dark";
 
-  localStorage.setItem(THEME_STORAGE_KEY, theme);
+  writeThemeStorage(theme);
 }
 
 // ============================================================
@@ -1066,6 +1280,11 @@ function toggleTheme() {
 // ============================================================
 
 function openSearch() {
+  if (CONFIG.catalogo?.busquedaActiva === false) {
+    showToast("La búsqueda está desactivada.");
+    return;
+  }
+
   const section = $("#search-section");
   const input = $("#search-input");
 
@@ -1078,7 +1297,7 @@ function openSearch() {
     block: "start"
   });
 
-  setTimeout(() => {
+  window.setTimeout(() => {
     input.focus({
       preventScroll: true
     });
@@ -1128,22 +1347,27 @@ function navigate(section) {
 
 function bindEvents() {
   // Búsqueda
-  $("#search-input")?.addEventListener(
-    "input",
-    applyFilters
-  );
+  if (CONFIG.catalogo?.busquedaActiva !== false) {
+    $("#search-input")?.addEventListener(
+      "input",
+      applyFilters
+    );
 
-  $("#clear-search")?.addEventListener("click", () => {
-    const input = $("#search-input");
-    if (!input) return;
+    $("#clear-search")?.addEventListener("click", () => {
+      const input = $("#search-input");
+      if (!input) return;
 
-    input.value = "";
+      input.value = "";
 
-    applyFilters();
-    input.focus();
-  });
+      applyFilters();
+      input.focus();
+    });
 
-  $("#search-toggle")?.addEventListener("click", openSearch);
+    $("#search-toggle")?.addEventListener(
+      "click",
+      openSearch
+    );
+  }
 
   // Tema
   $("#theme-toggle")?.addEventListener(
@@ -1166,7 +1390,7 @@ function bindEvents() {
     const button = event.target.closest("[data-type]");
     if (!button) return;
 
-    currentType = button.dataset.type;
+    currentType = button.dataset.type || "todos";
 
     $$("#type-filters [data-type]").forEach(item => {
       item.classList.toggle(
@@ -1180,7 +1404,14 @@ function bindEvents() {
 
   // Paginación
   $("#load-more")?.addEventListener("click", () => {
+    const maxPages = Math.ceil(
+      filteredAnimes.length / PAGE_SIZE
+    );
+
+    if (currentPage >= maxPages) return;
+
     currentPage++;
+
     renderCatalog();
   });
 
@@ -1203,7 +1434,7 @@ function bindEvents() {
     sendWhatsAppOrder
   );
 
-  // Cierre de modales
+  // Cierre de fichas
   $$("[data-close-modal]").forEach(button => {
     button.addEventListener(
       "click",
@@ -1211,6 +1442,7 @@ function bindEvents() {
     );
   });
 
+  // Cierre del carrito
   $$("[data-close-cart]").forEach(button => {
     button.addEventListener(
       "click",
@@ -1225,36 +1457,40 @@ function bindEvents() {
     });
   });
 
-  // Acciones de tarjetas y fichas
+  // Acciones dinámicas de tarjetas, fichas y carrito
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
 
     const { action, id } = button.dataset;
 
-    if (action === "open-anime") {
-      openAnime(id);
-    }
+    if (!id) return;
 
-    if (action === "add-cart") {
-      addToCart(id);
-    }
+    switch (action) {
+      case "open-anime":
+        openAnime(id);
+        break;
 
-    if (action === "remove-cart") {
-      removeFromCart(id);
-    }
+      case "add-cart":
+        addToCart(id);
+        break;
 
-    if (action === "toggle-favorite") {
-      toggleFavorite(id);
+      case "remove-cart":
+        removeFromCart(id);
+        break;
+
+      case "toggle-favorite":
+        toggleFavorite(id);
+        break;
     }
   });
 
   // Teclado
   document.addEventListener("keydown", event => {
-    if (event.key === "Escape") {
-      closeAnimeModal();
-      closeCart();
-    }
+    if (event.key !== "Escape") return;
+
+    closeAnimeModal();
+    closeCart();
   });
 }
 
@@ -1270,7 +1506,9 @@ async function initializeApp() {
   }
 
   initializeTheme();
+  initializeImageHandling();
   bindEvents();
+
   renderCart();
 
   await loadAnimes();
