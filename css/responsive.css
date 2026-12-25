@@ -1,0 +1,346 @@
+
+/* =========================================================
+   GANIME — DISEÑO RESPONSIVE
+   Móviles, tabletas y computadoras
+   ========================================================= */
+
+/* BASE RESPONSIVE */
+
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+}
+
+body {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+main {
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+button,
+a,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================================
+   MÓVILES
+   ========================================================= */
+
+@media (max-width: 599px) {
+
+  .main-header {
+    height: 62px;
+    padding: 0 4%;
+  }
+
+  .brand {
+    gap: 8px;
+    font-size: 21px;
+  }
+
+  .brand-icon {
+    width: 33px;
+    height: 33px;
+    font-size: 21px;
+  }
+
+  .header-actions {
+    gap: 7px;
+  }
+
+  .icon-button {
+    width: 37px;
+    min-width: 37px;
+    height: 37px;
+    font-size: 19px;
+  }
+
+  .cart-button {
+    min-width: 57px;
+    height: 37px;
+    padding: 0 9px;
+  }
+
+  .hero-section {
+    width: 92%;
+    min-height: 280px;
+    margin: 20px auto 35px;
+    padding: 28px 22px;
+    border-radius: 21px;
+  }
+
+  .hero-content {
+    max-width: 90%;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(28px, 8vw, 37px);
+  }
+
+  .hero-content p {
+    max-width: 280px;
+    font-size: 12px;
+  }
+
+  .hero-decoration {
+    right: -5%;
+    opacity: .6;
+  }
+
+  .hero-symbol {
+    font-size: 145px;
+  }
+
+  .catalog-section,
+  .filters-section {
+    width: 92%;
+    margin-bottom: 34px;
+  }
+
+  .section-heading {
+    margin-bottom: 16px;
+  }
+
+  .section-heading h2 {
+    font-size: 21px;
+  }
+
+  .filter-tools {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .filter-tools select {
+    width: 100%;
+    font-size: 10px;
+  }
+
+  .horizontal-track {
+    gap: 12px;
+    margin-right: -4%;
+    padding-right: 4%;
+    scroll-padding-left: 2px;
+  }
+
+  .horizontal-track .anime-card {
+    width: 145px;
+  }
+
+  .bottom-navigation {
+    min-height: 59px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  }
+
+  .main-footer {
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 40px;
+    margin-bottom: 95px;
+    text-align: center;
+  }
+
+  .toast-container {
+    right: 12px;
+    bottom: calc(75px + env(safe-area-inset-bottom));
+    left: 12px;
+    align-items: center;
+  }
+
+  .toast {
+    width: fit-content;
+  }
+
+  .cart-dialog {
+    max-height: 85vh;
+    padding: 22px 17px;
+  }
+
+  .modal {
+    padding: 10px;
+  }
+
+  .modal-dialog {
+    max-height: 92vh;
+    border-radius: 18px;
+  }
+}
+
+/* =========================================================
+   TABLETAS
+   ========================================================= */
+
+@media (min-width: 600px) and (max-width: 949px) {
+
+  .main-header {
+    padding-right: 4%;
+    padding-left: 4%;
+  }
+
+  .hero-section {
+    min-height: 330px;
+    padding: 40px;
+  }
+
+  .hero-content {
+    max-width: 65%;
+  }
+
+  .catalog-section,
+  .filters-section {
+    width: 92%;
+  }
+
+  .bottom-navigation {
+    padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .main-footer {
+    margin-bottom: 95px;
+  }
+
+  .horizontal-track .anime-card {
+    width: 175px;
+  }
+}
+
+/* =========================================================
+   COMPUTADORAS
+   ========================================================= */
+
+@media (min-width: 950px) {
+
+  body {
+    padding-bottom: 0;
+  }
+
+  .main-header {
+    height: 72px;
+  }
+
+  .hero-section {
+    margin-top: 35px;
+  }
+
+  .search-section {
+    width: min(92%, 850px);
+  }
+
+  .filter-tools {
+    justify-content: flex-end;
+  }
+
+  .filter-tools select {
+    min-width: 180px;
+  }
+
+  .horizontal-track {
+    gap: 20px;
+  }
+
+  .modal {
+    padding: 35px;
+  }
+
+  .modal-dialog {
+    max-height: 88vh;
+  }
+}
+
+/* =========================================================
+   PANTALLAS GRANDES
+   ========================================================= */
+
+@media (min-width: 1400px) {
+
+  .hero-section {
+    min-height: 390px;
+  }
+
+  .hero-content h1 {
+    font-size: 52px;
+  }
+
+  .catalog-section,
+  .filters-section {
+    margin-bottom: 50px;
+  }
+}
+
+/* =========================================================
+   ORIENTACIÓN HORIZONTAL EN MÓVILES
+   ========================================================= */
+
+@media (max-height: 500px) and (orientation: landscape) {
+
+  .main-header {
+    position: relative;
+  }
+
+  .hero-section {
+    min-height: 220px;
+    margin-top: 15px;
+  }
+
+  .modal-dialog {
+    max-height: 94vh;
+  }
+
+  .cart-dialog {
+    max-height: 94vh;
+  }
+
+  .bottom-navigation {
+    padding-top: 5px;
+  }
+}
+
+/* =========================================================
+   PANTALLAS TÁCTILES
+   ========================================================= */
+
+@media (hover: none) {
+
+  .anime-card:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
+  .anime-card:hover .anime-card-image img {
+    transform: none;
+  }
+
+  .primary-button:hover,
+  .secondary-button:hover,
+  .detail-actions button:hover {
+    transform: none;
+  }
+
+  .filter-chip,
+  .nav-item,
+  .icon-button {
+    touch-action: manipulation;
+  }
+}
+
+/* =========================================================
+   SAFE AREAS
+   ========================================================= */
+
+@supports (padding: max(0px)) {
+
+  .main-header {
+    padding-left: max(4%, env(safe-area-inset-left));
+    padding-right: max(4%, env(safe-area-inset-right));
+  }
+
+  .bottom-navigation {
+    padding-left: max(10px, env(safe-area-inset-left));
+    padding-right: max(10px, env(safe-area-inset-right));
+  }
+}
