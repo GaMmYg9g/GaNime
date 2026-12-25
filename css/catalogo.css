@@ -473,6 +473,8 @@
 
 /* ============================================================
    CARRUSEL DE BIENVENIDA Y PUBLICACIONES
+   Cada diapositiva comparte la misma celda.
+   La clase .is-active controla la diapositiva visible.
    ============================================================ */
 
 .ganime-welcome-carousel {
@@ -488,20 +490,40 @@
 }
 
 .ganime-carousel-track {
+  display: grid;
   position: relative;
   width: 100%;
   min-height: 250px;
+  isolation: isolate;
 }
 
 .ganime-carousel-slide {
   position: relative;
   display: grid;
+  grid-area: 1 / 1;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  min-width: 0;
   min-height: 310px;
   overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
   background:
     radial-gradient(circle at 75% 45%, rgba(165, 108, 255, .2), transparent 55%),
     #100d18;
+  transform: translateX(18px);
+  transition:
+    opacity .65s ease,
+    transform .65s ease,
+    visibility .65s ease;
+}
+
+.ganime-carousel-slide.is-active {
+  z-index: 1;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(0);
 }
 
 .ganime-carousel-slide[hidden] {
@@ -523,6 +545,11 @@
   min-height: 310px;
   object-fit: cover;
   object-position: center;
+  transition: transform .8s ease;
+}
+
+.ganime-carousel-slide.is-active .ganime-carousel-image img {
+  transform: scale(1.025);
 }
 
 .ganime-carousel-image::after {
@@ -644,6 +671,8 @@
   background: var(--catalog-purple);
 }
 
+/* Indicadores */
+
 .ganime-carousel-indicators {
   position: absolute;
   bottom: 26px;
@@ -662,7 +691,14 @@
   border-radius: 20px;
   background: rgba(255, 255, 255, .45);
   cursor: pointer;
-  transition: width .2s ease, background .2s ease;
+  transition:
+    width .25s ease,
+    background .25s ease,
+    opacity .25s ease;
+}
+
+.ganime-carousel-indicator:hover {
+  background: rgba(255, 255, 255, .8);
 }
 
 .ganime-carousel-indicator.active,
@@ -670,6 +706,8 @@
   width: 24px;
   background: var(--catalog-purple-light);
 }
+
+/* Barra de progreso */
 
 .ganime-carousel-progress {
   position: absolute;
@@ -686,6 +724,14 @@
   width: 0;
   height: 100%;
   background: var(--catalog-purple-light);
+  box-shadow: 0 0 10px rgba(196, 154, 255, .7);
+  transition: width 5s linear;
+}
+
+/* Pausa visual al pasar el cursor */
+
+.ganime-welcome-carousel:hover .ganime-carousel-progress-bar {
+  transition-duration: .2s;
 }
 
 /* Bienvenida alternativa cuando no hay publicaciones */
@@ -1455,6 +1501,20 @@
 }
 
 /* ============================================================
+   ESPACIADO EXCLUSIVO DE AÑADIDOS RECIENTEMENTE
+   ============================================================ */
+
+#recent-list {
+  gap: 20px;
+}
+
+@media (max-width: 599px) {
+  #recent-list {
+    gap: 17px;
+  }
+}
+
+/* ============================================================
    ACCESIBILIDAD
    ============================================================ */
 
@@ -1476,15 +1536,4 @@
 .ganime-carousel-read-more:focus-visible {
   outline: 2px solid var(--catalog-purple-light);
   outline-offset: 3px;
-}
-
-/* GANIME — Espaciado exclusivo de añadidos recientemente */
-#recent-list {
-  gap: 20px;
-}
-
-@media (max-width: 599px) {
-  #recent-list {
-    gap: 17px;
-  }
 }
