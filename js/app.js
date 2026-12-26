@@ -196,6 +196,95 @@ function showToast(message, duration = 3000) {
 }
 
 // ============================================================
+// DATOS ADICIONALES DEL ANIME
+// Duración, audio y subtítulos desde extra_data
+// ============================================================
+
+function getAnimeExtraData(anime) {
+  const extra = anime?.extra_data;
+
+  if (!extra) return {};
+
+  if (typeof extra === "object" && !Array.isArray(extra)) {
+    return extra;
+  }
+
+  if (typeof extra === "string") {
+    try {
+      const parsed = JSON.parse(extra);
+
+      return parsed &&
+        typeof parsed === "object" &&
+        !Array.isArray(parsed)
+        ? parsed
+        : {};
+    } catch (error) {
+      console.warn(
+        "GaNime: no se pudo interpretar extra_data del anime.",
+        error
+      );
+      return {};
+    }
+  }
+
+  return {};
+}
+
+function getAnimeAdditionalInfo(anime) {
+  const extra = getAnimeExtraData(anime);
+
+  const duration = extra.duration_minutes;
+  const audio = extra.audio;
+  const subtitles = extra.subtitles;
+
+  return {
+    duration: duration !== null &&
+      duration !== undefined &&
+      String(duration).trim() !== "" &&
+      Number.isFinite(Number(duration)) &&
+      Number(duration) > 0
+        ? `${Number(duration)} min`
+        : "",
+
+    audio: audio !== null &&
+      audio !== undefined
+      ? String(audio).trim()
+      : "",
+
+    subtitles: subtitles !== null &&
+      subtitles !== undefined
+      ? String(subtitles).trim()
+      : ""
+  };
+}
+
+function renderAnimeAdditionalInfo(anime, compact = false) {
+  const info = getAnimeAdditionalInfo(anime);
+
+  const items = [
+    info.duration
+      ? `<span class="anime-extra-duration">⏱ ${escapeHTML(info.duration)}</span>`
+      : "",
+
+    info.audio
+      ? `<span class="anime-extra-audio">🎧 ${escapeHTML(info.audio)}</span>`
+      : "",
+
+    info.subtitles
+      ? `<span class="anime-extra-subtitles">CC ${escapeHTML(info.subtitles)}</span>`
+      : ""
+  ].filter(Boolean);
+
+  if (!items.length) return "";
+
+  return `
+    <div class="anime-extra-info ${compact ? "anime-extra-info-compact" : ""}">
+      ${items.join("")}
+    </div>
+  `;
+}
+
+// ============================================================
 // TAMAÑOS DE ARCHIVOS
 // ============================================================
 
@@ -1562,6 +1651,8 @@ function createAnimeCard(anime, compact = false) {
           <span class="anime-card-type">
             ${escapeHTML(anime.tipo || "Serie")}
           </span>
+
+          ${renderAnimeAdditionalInfo(anime, true)}
         </div>
       </button>
 
@@ -1802,6 +1893,7 @@ function openAnime(id) {
   const genres = getAnimeGenres(anime);
   const favorite = isFavorite(anime.id);
   const colors = getAnimeColors(anime);
+  const additionalInfo = getAnimeAdditionalInfo(anime);
 
   const seasons = Array.isArray(anime.seasons_data)
     ? anime.seasons_data
@@ -1850,6 +1942,8 @@ function openAnime(id) {
             ? `<span>${escapeHTML(anime.estado)}</span>`
             : ""}
         </div>
+
+        ${renderAnimeAdditionalInfo(anime, false)}
 
         ${genres.length ? `
           <div class="anime-genres">
