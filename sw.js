@@ -7,7 +7,7 @@
 // ======================================================
 
 const CACHE_PREFIX = "ganime-cache-";
-const CACHE_NAME = "ganime-cache-v9";
+const CACHE_NAME = "ganime-cache-v10";
 
 const APP_FILES = [
   "./",
