@@ -1,17 +1,31 @@
 
 {
   "id": "./",
-  "name": "GaNime - Catálogo Anime",
+  "name": "GaNime",
   "short_name": "GaNime",
-  "description": "Descubre series, películas, OVAs y mucho más en GaNime.",
+  "description": "Descubre series, películas, OVAs y mucho más.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#090811",
+  "orientation": "any",
+  "background_color": "#09080f",
   "theme_color": "#090811",
   "categories": [
     "entertainment"
+  ],
+  "icons": [
+    {
+      "src": "./icons/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/logo.png",
+      "sizes": "1024x1024",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
