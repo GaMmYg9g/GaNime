@@ -450,17 +450,18 @@
 
 /* ============================================================
    BANNER PRINCIPAL
+   97% DE ANCHO Y 300PX DE ALTO EN TODOS LOS DISPOSITIVOS
    ============================================================ */
 
 .ganime-welcome-carousel,
 #publications-carousel {
   display: block;
   position: relative;
-  width: 97%;
+  width: 97% !important;
   max-width: 1500px;
   min-width: 0;
-  height: 220px;
-  min-height: 0;
+  height: 300px !important;
+  min-height: 300px !important;
   margin: 0 auto 28px;
   overflow: hidden;
   border: 1px solid var(--catalog-border);
@@ -475,7 +476,7 @@
   position: relative;
   width: 100%;
   height: 100%;
-  min-height: 0;
+  min-height: 300px;
   isolation: isolate;
   touch-action: pan-y;
   cursor: grab;
@@ -497,8 +498,8 @@
   flex: 0 0 100%;
   width: 100%;
   min-width: 100%;
-  height: 100%;
-  min-height: 0;
+  height: 300px !important;
+  min-height: 300px !important;
   overflow: hidden;
   opacity: 1;
   visibility: visible;
@@ -533,30 +534,28 @@
   background: #171022 !important;
 }
 
-/* IMÁGENES */
+/* IMÁGENES: LLENAR TODO EL BANNER SIN HUECOS */
 
 .ganime-carousel-image {
-  position: absolute;
-  inset: 0;
+  position: absolute !important;
+  inset: 0 !important;
   z-index: 0;
-  width: 100%;
-  height: 100%;
-  overflow: hidden;
+  width: 100% !important;
+  height: 100% !important;
+  overflow: hidden !important;
   background: #171022;
 }
 
 .ganime-carousel-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform .8s ease;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: none !important;
+  max-height: none !important;
+  object-fit: fill !important;
+  object-position: center !important;
+  transition: none;
   pointer-events: none;
-}
-
-.ganime-carousel-slide.is-active .ganime-carousel-image img {
-  transform: scale(1.015);
 }
 
 /* CAPA OSCURA UNIFORME, NUNCA DEGRADADO */
@@ -1330,9 +1329,11 @@
     font-size: 1rem;
   }
 
+  /* El banner conserva los 300px */
   .ganime-welcome-carousel,
   #publications-carousel {
-    height: 220px;
+    height: 300px !important;
+    min-height: 300px !important;
   }
 }
 
@@ -1412,44 +1413,47 @@
     font-size: .74rem;
   }
 
-  /* BANNER: 97% DE ANCHO, 180PX DE ALTO */
+  /* BANNER: MISMAS MEDIDAS EN MÓVILES */
 
   .ganime-welcome-carousel,
   #publications-carousel {
-    width: 97%;
+    width: 97% !important;
     max-width: 1500px;
-    height: 180px;
-    min-height: 0;
+    height: 300px !important;
+    min-height: 300px !important;
     margin: 0 auto 24px;
     border-radius: 14px;
   }
 
   .ganime-carousel-track {
     width: 100%;
-    height: 100%;
-    min-height: 0;
+    height: 300px !important;
+    min-height: 300px !important;
   }
 
   .ganime-carousel-slide {
     flex: 0 0 100%;
     width: 100%;
     min-width: 100%;
-    height: 100%;
-    min-height: 0;
+    height: 300px !important;
+    min-height: 300px !important;
   }
 
   .ganime-carousel-image {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
   }
 
   .ganime-carousel-image img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: center;
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    max-width: none !important;
+    max-height: none !important;
+    object-fit: fill !important;
+    object-position: center !important;
   }
 
   .ganime-carousel-image::after {
