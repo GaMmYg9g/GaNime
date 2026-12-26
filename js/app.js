@@ -1,4 +1,3 @@
-
 "use strict";
 
 // ============================================================
@@ -28,7 +27,6 @@ let cart = loadCart();
 let favorites = loadFavorites();
 
 let carouselIndex = 0;
-let carouselTimer = null;
 
 // ============================================================
 // ALMACENAMIENTO SEGURO
@@ -456,8 +454,6 @@ function ensurePublicationsContainer() {
   let section = $("#publications-section");
   let container = $("#publications-carousel");
 
-  // Si existe el carrusel pero no su sección, creamos
-  // la sección y trasladamos el carrusel existente.
   if (!section && container) {
     section = document.createElement("section");
     section.id = "publications-section";
@@ -467,20 +463,16 @@ function ensurePublicationsContainer() {
     section.appendChild(container);
   }
 
-  // Si no existe la sección, la creamos.
   if (!section) {
     section = document.createElement("section");
     section.id = "publications-section";
     section.className = "publications-section";
   }
 
-  // Si el contenedor existe fuera de la sección,
-  // lo trasladamos en lugar de crear otro.
   if (container && !section.contains(container)) {
     section.appendChild(container);
   }
 
-  // Si no existe el contenedor, creamos uno.
   if (!container) {
     container = document.createElement("div");
     container.id = "publications-carousel";
@@ -488,14 +480,10 @@ function ensurePublicationsContainer() {
     section.appendChild(container);
   }
 
-  // Garantizamos que la sección no quede dentro
-  // del banner antiguo que vamos a ocultar.
   if (hero && hero.contains(section)) {
     hero.insertAdjacentElement("afterend", section);
   }
 
-  // Si la sección todavía no está en el documento,
-  // la colocamos antes del catálogo.
   if (!section.isConnected) {
     const catalog = $("#catalog-section");
 
@@ -627,7 +615,6 @@ function renderWelcomeSlide(index) {
       class="ganime-carousel-slide ganime-carousel-welcome-slide ${index === carouselIndex ? "active" : ""}"
       data-carousel-slide="${index}"
       aria-hidden="${index !== carouselIndex}"
-      style="flex:0 0 100%;"
     >
       <div class="ganime-carousel-image ganime-carousel-image-placeholder ganime-carousel-welcome-art">
         <span class="ganime-carousel-welcome-mark">GANIME</span>
@@ -665,7 +652,6 @@ function renderCarouselSlide(publication, index) {
       class="ganime-carousel-slide ${index === carouselIndex ? "active" : ""}"
       data-carousel-slide="${index}"
       aria-hidden="${index !== carouselIndex}"
-      style="flex:0 0 100%;"
     >
       <div class="ganime-carousel-image ${image ? "" : "ganime-carousel-image-placeholder"}">
         ${image ? `
@@ -674,6 +660,7 @@ function renderCarouselSlide(publication, index) {
             alt="${escapeHTML(title)}"
             loading="lazy"
             decoding="async"
+            draggable="false"
           >
         ` : `
           <span>GANIME</span>
@@ -735,21 +722,196 @@ function renderCarouselIndicators(items) {
   `;
 }
 
+// ============================================================
+// ARRASTRE MANUAL DEL CARRUSEL
+// ============================================================
+
+function initializeCarouselDrag(container) {
+  const track = $("#ganime-carousel-track", container);
+
+  if (!track) return;
+
+  let pointerStartX = 0;
+  let pointerStartY = 0;
+  let pointerCurrentX = 0;
+  let pointerActive = false;
+  let dragging = false;
+  let suppressNextClick = false;
+  let pointerId = null;
+  let containerWidth = 0;
+
+  const dragThreshold = () => Math.max(50, containerWidth * 0.15);
+
+  function resetDragStyles() {
+    track.classList.remove("is-dragging");
+    track.style.transition =
+      "transform 700ms cubic-bezier(.22,.61,.36,1)";
+  }
+
+  function finishDrag(event, cancelled = false) {
+    if (!pointerActive) return;
+    if (event && pointerId !== event.pointerId) return;
+
+    pointerActive = false;
+
+    const distance = pointerCurrentX - pointerStartX;
+    const moved = Math.abs(distance);
+    const wasDragging = dragging;
+
+    dragging = false;
+
+    try {
+      if (
+        event &&
+        track.hasPointerCapture &&
+        track.hasPointerCapture(pointerId)
+      ) {
+        track.releasePointerCapture(pointerId);
+      }
+    } catch {
+      // El navegador puede haber liberado la captura previamente.
+    }
+
+    pointerId = null;
+
+    resetDragStyles();
+
+    if (cancelled) {
+      updateCarouselPosition();
+      return;
+    }
+
+    if (wasDragging && moved >= dragThreshold()) {
+      suppressNextClick = true;
+
+      if (distance < 0) {
+        changeCarouselSlide(1);
+      } else {
+        changeCarouselSlide(-1);
+      }
+
+      window.setTimeout(() => {
+        suppressNextClick = false;
+      }, 350);
+
+      return;
+    }
+
+    updateCarouselPosition();
+  }
+
+  track.addEventListener("pointerdown", event => {
+    if (pointerActive) return;
+
+    // Solo botón principal del ratón.
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+
+    // No iniciar arrastre al pulsar botones o enlaces.
+    if (
+      event.target.closest(
+        "button, a, input, select, textarea, [data-carousel-go]"
+      )
+    ) {
+      return;
+    }
+
+    pointerActive = true;
+    dragging = false;
+    pointerId = event.pointerId;
+
+    pointerStartX = event.clientX;
+    pointerStartY = event.clientY;
+    pointerCurrentX = event.clientX;
+    containerWidth = container.clientWidth || track.clientWidth;
+
+    try {
+      track.setPointerCapture(event.pointerId);
+    } catch {
+      // El gesto seguirá funcionando mientras el puntero esté disponible.
+    }
+  });
+
+  track.addEventListener("pointermove", event => {
+    if (!pointerActive || event.pointerId !== pointerId) return;
+
+    pointerCurrentX = event.clientX;
+
+    const deltaX = pointerCurrentX - pointerStartX;
+    const deltaY = event.clientY - pointerStartY;
+
+    // Si el movimiento es principalmente vertical, dejamos
+    // que el navegador desplace la página normalmente.
+    if (!dragging && Math.abs(deltaY) > Math.abs(deltaX)) {
+      pointerActive = false;
+      pointerId = null;
+      return;
+    }
+
+    if (
+      !dragging &&
+      Math.abs(deltaX) > 8 &&
+      Math.abs(deltaX) > Math.abs(deltaY)
+    ) {
+      dragging = true;
+      track.classList.add("is-dragging");
+      track.style.transition = "none";
+    }
+
+    if (!dragging) return;
+
+    event.preventDefault();
+
+    const offset = carouselIndex * 100;
+    track.style.transform =
+      `translate3d(calc(-${offset}% + ${deltaX}px), 0, 0)`;
+  });
+
+  track.addEventListener("pointerup", event => {
+    finishDrag(event);
+  });
+
+  track.addEventListener("pointercancel", event => {
+    finishDrag(event, true);
+  });
+
+  track.addEventListener("lostpointercapture", event => {
+    if (pointerActive) {
+      finishDrag(event, true);
+    }
+  });
+
+  // Evita que un arrastre termine activando accidentalmente
+  // el botón "Leer más" de una diapositiva.
+  container.addEventListener("click", event => {
+    if (!suppressNextClick) return;
+
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+
+    suppressNextClick = false;
+  }, true);
+}
+
+// ============================================================
+// RENDERIZADO DEL CARRUSEL
+// ============================================================
+
 function renderPublications() {
   const container = ensurePublicationsContainer();
 
   const visible = getVisiblePublications();
   const items = getCarouselItems();
 
-  stopCarousel();
   carouselIndex = 0;
 
-  // Primero garantizamos que el carrusel esté fuera
-  // del banner antiguo y después ocultamos ese banner.
   hideLegacyWelcome();
 
   container.classList.add("ganime-welcome-carousel");
   container.classList.remove("hidden");
+
+  container.setAttribute("role", "region");
+  container.setAttribute("aria-label", "Bienvenida y publicaciones de GaNime");
 
   container.innerHTML = `
     <div
@@ -769,49 +931,25 @@ function renderPublications() {
       ).join("")}
     </div>
 
-    ${items.length > 1 ? `
-      <div class="ganime-carousel-controls">
-        <button
-          class="ganime-carousel-arrow ganime-carousel-prev"
-          type="button"
-          data-carousel-prev
-          aria-label="Contenido anterior"
-        >‹</button>
-
-        <button
-          class="ganime-carousel-arrow ganime-carousel-next"
-          type="button"
-          data-carousel-next
-          aria-label="Contenido siguiente"
-        >›</button>
-      </div>
-    ` : ""}
-
     ${renderCarouselIndicators(items)}
-
-    ${items.length > 1 ? `
-      <div class="ganime-carousel-progress">
-        <span class="ganime-carousel-progress-bar"></span>
-      </div>
-    ` : ""}
   `;
 
-  updateCarouselPosition(false);
-
-  if (items.length > 1) {
-    startCarousel();
-  }
+  updateCarouselPosition();
+  initializeCarouselDrag(container);
 }
 
-function updateCarouselPosition(restartTimer = true) {
+// ============================================================
+// NAVEGACIÓN MANUAL DEL CARRUSEL
+// ============================================================
+
+function updateCarouselPosition() {
   const track = $("#ganime-carousel-track");
   const slides = $$("[data-carousel-slide]");
   const indicators = $$("[data-carousel-go]");
-  const progress = $(".ganime-carousel-progress-bar");
 
   if (!track || !slides.length) return;
 
-  track.style.transform = `translateX(-${carouselIndex * 100}%)`;
+  track.style.transform = `translate3d(-${carouselIndex * 100}%, 0, 0)`;
 
   slides.forEach((slide, index) => {
     const active = index === carouselIndex;
@@ -826,16 +964,6 @@ function updateCarouselPosition(restartTimer = true) {
     indicator.classList.toggle("active", active);
     indicator.setAttribute("aria-current", active ? "true" : "false");
   });
-
-  if (progress) {
-    progress.style.animation = "none";
-    void progress.offsetWidth;
-    progress.style.animation = "";
-  }
-
-  if (restartTimer) {
-    startCarousel();
-  }
 }
 
 function changeCarouselSlide(direction) {
@@ -845,7 +973,7 @@ function changeCarouselSlide(direction) {
 
   carouselIndex = (carouselIndex + direction + total) % total;
 
-  updateCarouselPosition(true);
+  updateCarouselPosition();
 }
 
 function goToCarouselSlide(index) {
@@ -855,35 +983,7 @@ function goToCarouselSlide(index) {
 
   carouselIndex = index;
 
-  updateCarouselPosition(true);
-}
-
-function stopCarousel() {
-  if (carouselTimer) {
-    window.clearInterval(carouselTimer);
-    carouselTimer = null;
-  }
-}
-
-function startCarousel() {
-  stopCarousel();
-
-  const total = getCarouselItems().length;
-
-  if (total <= 1) return;
-  if (document.hidden) return;
-
-  carouselTimer = window.setInterval(() => {
-    changeCarouselSlide(1);
-  }, 5000);
-}
-
-function pauseCarousel() {
-  stopCarousel();
-}
-
-function resumeCarousel() {
-  startCarousel();
+  updateCarouselPosition();
 }
 
 // ============================================================
@@ -2328,7 +2428,7 @@ function navigate(section) {
   });
 
   const destinations = {
-    inicio: "#hero-section",
+    inicio: "#publications-section",
     catalogo: "#catalog-section",
     novedades: "#publications-section",
     favoritos: "#favorites-section"
@@ -2473,62 +2573,13 @@ function bindEvents() {
     }
   });
 
-  // Controles del carrusel.
+  // Indicadores del carrusel.
 
   document.addEventListener("click", event => {
-    if (event.target.closest("[data-carousel-prev]")) {
-      changeCarouselSlide(-1);
-      return;
-    }
-
-    if (event.target.closest("[data-carousel-next]")) {
-      changeCarouselSlide(1);
-      return;
-    }
-
     const indicator = event.target.closest("[data-carousel-go]");
 
     if (indicator) {
       goToCarouselSlide(Number(indicator.dataset.carouselGo));
-    }
-  });
-
-  // Pausar el carrusel mientras el usuario interactúa con él.
-
-  document.addEventListener("pointerenter", event => {
-    if (event.target.closest(".ganime-welcome-carousel")) {
-      pauseCarousel();
-    }
-  }, true);
-
-  document.addEventListener("pointerleave", event => {
-    if (event.target.closest(".ganime-welcome-carousel")) {
-      resumeCarousel();
-    }
-  }, true);
-
-  document.addEventListener("focusin", event => {
-    if (event.target.closest(".ganime-welcome-carousel")) {
-      pauseCarousel();
-    }
-  });
-
-  document.addEventListener("focusout", event => {
-    const carousel = event.target.closest(".ganime-welcome-carousel");
-
-    if (
-      carousel &&
-      !carousel.contains(event.relatedTarget)
-    ) {
-      resumeCarousel();
-    }
-  });
-
-  document.addEventListener("visibilitychange", () => {
-    if (document.hidden) {
-      pauseCarousel();
-    } else {
-      resumeCarousel();
     }
   });
 
