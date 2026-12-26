@@ -28,8 +28,8 @@
     .ganime-view {
       display: none;
       width: 100%;
-      min-height: 65vh;
-      padding-bottom: 35px;
+      min-height: 0;
+      padding-bottom: 0;
       animation: ganimeViewIn .25s ease;
     }
 
@@ -118,7 +118,7 @@
     }
 
     /* =====================================================
-       IMÁGENES: ADAPTACIÓN COMPLETA AL CONTENEDOR
+       IMÁGENES
        ===================================================== */
 
     #publications-carousel .ganime-carousel-image {
@@ -290,8 +290,8 @@
       display: block;
       width: 100%;
       height: auto;
-      min-height: 65vh;
-      padding: 20px 0 40px;
+      min-height: 0;
+      padding: 20px 0 20px;
       overflow: visible;
       background: transparent;
     }
@@ -334,31 +334,9 @@
       cursor: pointer;
     }
 
-    .footer-catalog-button {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      margin-top: 15px;
-      padding: 11px 20px;
-      border: 1px solid rgba(155, 92, 255, .55);
-      border-radius: 12px;
-      color: inherit;
-      background: rgba(155, 92, 255, .12);
-      font: inherit;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s ease;
-    }
-
-    .footer-catalog-button:hover {
-      background: rgba(155, 92, 255, .24);
-      transform: translateY(-2px);
-    }
-
-    .main-footer {
-      padding-bottom: 105px;
-    }
+    /* =====================================================
+       NAVEGACIÓN INFERIOR
+       ===================================================== */
 
     .bottom-navigation .nav-item {
       cursor: pointer;
@@ -444,12 +422,6 @@
           rgba(8, 5, 14, .68) 65%,
           rgba(8, 5, 14, .30) 100%
         );
-      }
-    }
-
-    @media (min-width: 900px) {
-      .ganime-view {
-        min-height: 70vh;
       }
     }
 
@@ -689,22 +661,6 @@
   <!-- Mensajes emergentes -->
 
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
-
-  <!-- Footer -->
-
-  <footer class="main-footer">
-    <p>© <span id="current-year"></span> GaNime</p>
-    <span>Tu universo anime.</span>
-
-    <button
-      id="footer-catalog-button"
-      class="footer-catalog-button"
-      type="button"
-      data-open-view="catalogo"
-    >
-      Explorar catálogo <span>→</span>
-    </button>
-  </footer>
 
   <!-- Navegación entre vistas -->
 
