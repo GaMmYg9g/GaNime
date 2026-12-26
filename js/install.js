@@ -5,6 +5,7 @@
    GANIME — INSTALACIÓN PWA
    Android: instalación nativa con un toque.
    iPhone/iPad: instrucciones para añadir a pantalla de inicio.
+   Detecta si ya está instalada y oculta el botón.
    Diseño oscuro / violeta neón.
    ============================================================ */
 
@@ -24,9 +25,36 @@
 
   const isAndroid = /Android/i.test(ua);
 
-  const isStandalone = () =>
-    window.matchMedia("(display-mode: standalone)").matches ||
-    window.navigator.standalone === true;
+  const standaloneMedia = window.matchMedia(
+    "(display-mode: standalone)"
+  );
+
+  const fullscreenMedia = window.matchMedia(
+    "(display-mode: fullscreen)"
+  );
+
+  /* ============================================================
+     DETECTAR INSTALACIÓN
+     ============================================================ */
+
+  function isStandalone() {
+    return (
+      standaloneMedia.matches ||
+      fullscreenMedia.matches ||
+      window.navigator.standalone === true
+    );
+  }
+
+  function checkInstalled() {
+    if (isStandalone()) {
+      isInstalled = true;
+      hideButton();
+      closeModal();
+      return true;
+    }
+
+    return false;
+  }
 
   /* ============================================================
      ESTILOS
@@ -253,6 +281,7 @@
     if (document.getElementById(INSTALL_ID)) return;
 
     const button = document.createElement("button");
+
     button.id = INSTALL_ID;
     button.type = "button";
     button.setAttribute("aria-label", "Instalar GaNime");
@@ -278,9 +307,11 @@
   }
 
   function showButton() {
+    if (checkInstalled()) return;
+
     const button = document.getElementById(INSTALL_ID);
 
-    if (!button || isInstalled || isStandalone()) return;
+    if (!button || isInstalled) return;
 
     button.style.display = "flex";
   }
@@ -288,21 +319,25 @@
   function hideButton() {
     const button = document.getElementById(INSTALL_ID);
 
-    if (button) button.style.display = "none";
+    if (button) {
+      button.style.display = "none";
+    }
   }
 
   /* ============================================================
-     VENTANA DE INSTRUCCIONES
+     MODAL
      ============================================================ */
 
   function createModal() {
     if (document.getElementById(MODAL_ID)) return;
 
     const modal = document.createElement("div");
+
     modal.id = MODAL_ID;
 
     modal.innerHTML = `
-      <div class="install-dialog" role="dialog"
+      <div class="install-dialog"
+        role="dialog"
         aria-modal="true"
         aria-labelledby="ganime-install-title">
 
@@ -330,7 +365,9 @@
             <strong>Toca Compartir</strong>
             Pulsa el botón de compartir de Safari,
             situado en la barra del navegador.
-            <span class="install-highlight"> (cuadrado con una flecha hacia arriba).</span>
+            <span class="install-highlight">
+              (cuadrado con una flecha hacia arriba).
+            </span>
           </div>
         </div>
 
@@ -339,7 +376,9 @@
           <div class="install-step-content">
             <strong>Busca esta opción</strong>
             Desplázate por el menú y selecciona
-            <span class="install-highlight">Añadir a pantalla de inicio</span>.
+            <span class="install-highlight">
+              Añadir a pantalla de inicio
+            </span>.
           </div>
         </div>
 
@@ -377,20 +416,30 @@
   }
 
   function openModal() {
+    if (checkInstalled()) return;
+
     const modal = document.getElementById(MODAL_ID);
-    if (modal) modal.classList.add("active");
+
+    if (modal) {
+      modal.classList.add("active");
+    }
   }
 
   function closeModal() {
     const modal = document.getElementById(MODAL_ID);
-    if (modal) modal.classList.remove("active");
+
+    if (modal) {
+      modal.classList.remove("active");
+    }
   }
 
   /* ============================================================
-     INSTALACIÓN
+     INSTALACIÓN NATIVA
      ============================================================ */
 
   async function handleInstall() {
+    if (checkInstalled()) return;
+
     // iPhone y iPad.
     if (isIOS) {
       openModal();
@@ -399,28 +448,41 @@
 
     // Android y navegadores compatibles.
     if (deferredPrompt) {
-      deferredPrompt.prompt();
+      const promptEvent = deferredPrompt;
+
+      deferredPrompt = null;
 
       try {
-        const choice = await deferredPrompt.userChoice;
+        await promptEvent.prompt();
+
+        const choice = await promptEvent.userChoice;
 
         if (choice.outcome === "accepted") {
           hideButton();
         }
       } catch (error) {
-        console.warn("[GaNime] No se pudo completar la instalación.", error);
+        console.warn(
+          "[GaNime] No se pudo completar la instalación.",
+          error
+        );
       }
 
-      deferredPrompt = null;
       return;
     }
 
-    // Si Chrome todavía no ha ofrecido el evento nativo.
+    // El navegador todavía no ofrece instalación nativa.
     openAndroidFallback();
   }
 
+  /* ============================================================
+     ALTERNATIVA ANDROID
+     ============================================================ */
+
   function openAndroidFallback() {
+    if (checkInstalled()) return;
+
     const modal = document.getElementById(MODAL_ID);
+
     if (!modal) return;
 
     const dialog = modal.querySelector(".install-dialog");
@@ -454,7 +516,8 @@
           <strong>Selecciona instalar</strong>
           Pulsa <span class="install-highlight">
           Instalar aplicación</span> o
-          <span class="install-highlight">Añadir a pantalla de inicio</span>.
+          <span class="install-highlight">
+          Añadir a pantalla de inicio</span>.
         </div>
       </div>
 
@@ -473,17 +536,43 @@
   window.addEventListener("beforeinstallprompt", (event) => {
     event.preventDefault();
 
+    if (checkInstalled()) return;
+
     deferredPrompt = event;
 
-    if (!isStandalone()) {
-      showButton();
-    }
+    showButton();
   });
 
   window.addEventListener("appinstalled", () => {
     isInstalled = true;
     deferredPrompt = null;
+
     hideButton();
+    closeModal();
+  });
+
+  // Detectar cambios en el modo de visualización.
+  function onDisplayModeChange() {
+    if (checkInstalled()) return;
+  }
+
+  standaloneMedia.addEventListener?.(
+    "change",
+    onDisplayModeChange
+  );
+
+  fullscreenMedia.addEventListener?.(
+    "change",
+    onDisplayModeChange
+  );
+
+  // Comprobar al volver a la página.
+  window.addEventListener("pageshow", checkInstalled);
+
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkInstalled();
+    }
   });
 
   /* ============================================================
@@ -491,23 +580,20 @@
      ============================================================ */
 
   function init() {
-    if (isStandalone()) {
-      isInstalled = true;
-      return;
-    }
+    // No crear absolutamente nada si ya está instalada.
+    if (checkInstalled()) return;
 
     addStyles();
     createButton();
     createModal();
 
-    // En iPhone se muestran las instrucciones al tocar el botón.
     if (isIOS) {
       showButton();
       return;
     }
 
-    // En Android esperamos el evento nativo.
-    if (isAndroid && deferredPrompt) {
+    // En Android esperamos el evento de instalación nativo.
+    if (deferredPrompt) {
       showButton();
     }
   }
