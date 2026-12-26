@@ -440,22 +440,17 @@ function sortPublications(items) {
 // CONTENEDOR DEL CARRUSEL
 // ============================================================
 
+// Oculta completamente el banner antiguo.
+// La bienvenida ahora se muestra dentro del carrusel.
+
 function hideLegacyWelcome() {
   const hero = $("#hero-section");
+
   if (!hero) return;
 
-  const welcomeTexts = [
-    "bienvenido a ganime",
-    "tu anime te esta esperando"
-  ];
-
-  $$("h1, h2, p", hero).forEach(element => {
-    const text = normalize(element.textContent);
-
-    if (welcomeTexts.some(value => text.includes(value))) {
-      element.hidden = true;
-    }
-  });
+  hero.hidden = true;
+  hero.setAttribute("aria-hidden", "true");
+  hero.style.display = "none";
 }
 
 function ensurePublicationsContainer() {
