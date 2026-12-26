@@ -1,4 +1,3 @@
-
 /* ============================================================
    GANIME — CATÁLOGO PÚBLICO
    Tarjetas, cuadrículas, carruseles, favoritos y publicaciones
@@ -170,8 +169,7 @@
   width: 100%;
   aspect-ratio: 2 / 3;
   overflow: hidden;
-  background:
-    radial-gradient(circle at center, #29203b, #100d18);
+  background: radial-gradient(circle at center, #29203b, #100d18);
 }
 
 .anime-card-image img {
@@ -473,11 +471,12 @@
 
 /* ============================================================
    CARRUSEL DE BIENVENIDA Y PUBLICACIONES
-   Banner horizontal con imagen de fondo y texto superpuesto.
-   El tiempo de rotación sigue siendo de 5 segundos.
+   Track horizontal: cada diapositiva ocupa el 100%.
+   La rotación se controla desde app.js cada 5 segundos.
    ============================================================ */
 
 .ganime-welcome-carousel {
+  display: block;
   position: relative;
   width: 100%;
   min-width: 0;
@@ -490,43 +489,64 @@
 }
 
 .ganime-carousel-track {
-  display: grid;
+  display: flex;
   position: relative;
   width: 100%;
   min-height: clamp(220px, 28vw, 320px);
   isolation: isolate;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.ganime-carousel-track.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
 }
 
 .ganime-carousel-slide {
   position: relative;
   display: block;
-  grid-area: 1 / 1;
+  flex: 0 0 100%;
   width: 100%;
+  min-width: 100%;
   height: clamp(220px, 28vw, 320px);
-  min-width: 0;
   min-height: 0;
   overflow: hidden;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
   background: #100d18;
-  transform: translateX(18px);
-  transition:
-    opacity .65s ease,
-    transform .65s ease,
-    visibility .65s ease;
+  transform: none;
+  transition: none;
 }
 
 .ganime-carousel-slide.is-active {
   z-index: 1;
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transform: translateX(0);
 }
 
 .ganime-carousel-slide[hidden] {
   display: none !important;
+}
+
+/* Bienvenida predeterminada */
+
+.ganime-carousel-welcome-art,
+.ganime-carousel-image-placeholder {
+  background:
+    radial-gradient(
+      circle at 78% 25%,
+      rgba(165, 108, 255, .38),
+      transparent 34%
+    ),
+    radial-gradient(
+      circle at 20% 90%,
+      rgba(90, 48, 160, .3),
+      transparent 40%
+    ),
+    linear-gradient(125deg, #211332 0%, #100d18 55%, #09070f 100%);
 }
 
 /* Imagen a pantalla completa dentro del banner */
@@ -551,6 +571,7 @@
   object-fit: cover;
   object-position: center 35%;
   transition: transform .8s ease;
+  pointer-events: none;
 }
 
 .ganime-carousel-slide.is-active .ganime-carousel-image img {
@@ -562,6 +583,7 @@
 .ganime-carousel-image::after {
   position: absolute;
   inset: 0;
+  z-index: 1;
   background:
     linear-gradient(
       90deg,
@@ -579,7 +601,7 @@
 .ganime-carousel-content {
   position: absolute;
   inset: 0;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -588,6 +610,12 @@
   min-width: 0;
   padding: clamp(20px, 4vw, 42px);
   padding-bottom: 55px;
+  pointer-events: none;
+}
+
+.ganime-carousel-content a,
+.ganime-carousel-content button {
+  pointer-events: auto;
 }
 
 .ganime-carousel-type {
@@ -648,6 +676,7 @@
   text-decoration: none;
   cursor: pointer;
   transition: transform .2s ease, background .2s ease;
+  pointer-events: auto;
 }
 
 .ganime-carousel-read-more:hover {
@@ -655,45 +684,20 @@
   background: var(--catalog-purple-light);
 }
 
-/* Controles */
+/* Sin flechas ni controles laterales */
 
-.ganime-carousel-controls {
-  position: absolute;
-  right: 15px;
-  bottom: 15px;
-  z-index: 5;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ganime-carousel-arrow {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 37px;
-  height: 37px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, .25);
-  border-radius: 50%;
-  background: rgba(12, 9, 18, .8);
-  color: #fff;
-  font-size: 1.2rem;
-  cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: background .2s ease, border-color .2s ease;
-}
-
-.ganime-carousel-arrow:hover {
-  border-color: var(--catalog-purple-light);
-  background: var(--catalog-purple);
+.ganime-carousel-controls,
+.ganime-carousel-arrow,
+[data-carousel-prev],
+[data-carousel-next] {
+  display: none !important;
 }
 
 /* Indicadores */
 
 .ganime-carousel-indicators {
   position: absolute;
-  bottom: 26px;
+  bottom: 19px;
   left: 28px;
   z-index: 5;
   display: flex;
@@ -725,31 +729,11 @@
   background: var(--catalog-purple-light);
 }
 
-/* Barra de progreso */
+/* Barra de progreso desactivada */
 
-.ganime-carousel-progress {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: 6;
-  height: 3px;
-  overflow: hidden;
-  background: rgba(255, 255, 255, .1);
-}
-
+.ganime-carousel-progress,
 .ganime-carousel-progress-bar {
-  width: 0;
-  height: 100%;
-  background: var(--catalog-purple-light);
-  box-shadow: 0 0 10px rgba(196, 154, 255, .7);
-  transition: width 5s linear;
-}
-
-/* Pausa visual al pasar el cursor */
-
-.ganime-welcome-carousel:hover .ganime-carousel-progress-bar {
-  transition-duration: .2s;
+  display: none !important;
 }
 
 /* Bienvenida alternativa cuando no hay publicaciones */
@@ -1418,7 +1402,7 @@
     font-size: .74rem;
   }
 
-  /* Banner más ancho y bajo en móviles */
+  /* Banner móvil */
 
   .ganime-carousel-track {
     min-height: 250px;
@@ -1426,6 +1410,9 @@
 
   .ganime-carousel-slide {
     display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    min-width: 100%;
     height: 250px;
     min-height: 250px;
   }
@@ -1459,6 +1446,7 @@
   .ganime-carousel-content {
     position: absolute;
     inset: 0;
+    z-index: 2;
     width: 100%;
     padding: 18px 17px 58px;
   }
@@ -1493,16 +1481,6 @@
   .ganime-carousel-indicators {
     bottom: 19px;
     left: 17px;
-  }
-
-  .ganime-carousel-controls {
-    right: 10px;
-    bottom: 10px;
-  }
-
-  .ganime-carousel-arrow {
-    width: 32px;
-    height: 32px;
   }
 
   .ganime-welcome-fallback {
@@ -1566,7 +1544,6 @@
 
 .anime-card button:focus-visible,
 .publication-card-button:focus-visible,
-.ganime-carousel-arrow:focus-visible,
 .ganime-carousel-indicator:focus-visible,
 .ganime-carousel-read-more:focus-visible {
   outline: 2px solid var(--catalog-purple-light);
