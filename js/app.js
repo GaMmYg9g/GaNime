@@ -13,6 +13,8 @@ const CART_STORAGE_KEY = "ganime_cart";
 const FAVORITES_STORAGE_KEY = "ganime_favorites";
 const THEME_STORAGE_KEY = "ganime_theme";
 
+const CAROUSEL_INTERVAL = 5000;
+
 const $ = (selector, parent = document) => parent.querySelector(selector);
 const $$ = (selector, parent = document) => [...parent.querySelectorAll(selector)];
 
@@ -27,6 +29,7 @@ let cart = loadCart();
 let favorites = loadFavorites();
 
 let carouselIndex = 0;
+let carouselTimer = null;
 
 // ============================================================
 // ALMACENAMIENTO SEGURO
@@ -723,6 +726,33 @@ function renderCarouselIndicators(items) {
 }
 
 // ============================================================
+// TEMPORIZADOR AUTOMÁTICO DEL CARRUSEL
+// ============================================================
+
+function stopCarousel() {
+  if (carouselTimer !== null) {
+    window.clearInterval(carouselTimer);
+    carouselTimer = null;
+  }
+}
+
+function startCarousel() {
+  stopCarousel();
+
+  const total = getCarouselItems().length;
+
+  if (total <= 1) return;
+
+  carouselTimer = window.setInterval(() => {
+    changeCarouselSlide(1);
+  }, CAROUSEL_INTERVAL);
+}
+
+function restartCarouselTimer() {
+  startCarousel();
+}
+
+// ============================================================
 // ARRASTRE MANUAL DEL CARRUSEL
 // ============================================================
 
@@ -760,19 +790,20 @@ function initializeCarouselDrag(container) {
 
     dragging = false;
 
+    const capturedPointerId = pointerId;
+    pointerId = null;
+
     try {
       if (
         event &&
         track.hasPointerCapture &&
-        track.hasPointerCapture(pointerId)
+        track.hasPointerCapture(capturedPointerId)
       ) {
-        track.releasePointerCapture(pointerId);
+        track.releasePointerCapture(capturedPointerId);
       }
     } catch {
       // El navegador puede haber liberado la captura previamente.
     }
-
-    pointerId = null;
 
     resetDragStyles();
 
@@ -790,6 +821,8 @@ function initializeCarouselDrag(container) {
         changeCarouselSlide(-1);
       }
 
+      restartCarouselTimer();
+
       window.setTimeout(() => {
         suppressNextClick = false;
       }, 350);
@@ -803,10 +836,8 @@ function initializeCarouselDrag(container) {
   track.addEventListener("pointerdown", event => {
     if (pointerActive) return;
 
-    // Solo botón principal del ratón.
     if (event.pointerType === "mouse" && event.button !== 0) return;
 
-    // No iniciar arrastre al pulsar botones o enlaces.
     if (
       event.target.closest(
         "button, a, input, select, textarea, [data-carousel-go]"
@@ -839,11 +870,20 @@ function initializeCarouselDrag(container) {
     const deltaX = pointerCurrentX - pointerStartX;
     const deltaY = event.clientY - pointerStartY;
 
-    // Si el movimiento es principalmente vertical, dejamos
-    // que el navegador desplace la página normalmente.
     if (!dragging && Math.abs(deltaY) > Math.abs(deltaX)) {
       pointerActive = false;
+
+      const capturedPointerId = pointerId;
       pointerId = null;
+
+      try {
+        if (track.hasPointerCapture(capturedPointerId)) {
+          track.releasePointerCapture(capturedPointerId);
+        }
+      } catch {
+        // Captura liberada por el navegador.
+      }
+
       return;
     }
 
@@ -862,6 +902,7 @@ function initializeCarouselDrag(container) {
     event.preventDefault();
 
     const offset = carouselIndex * 100;
+
     track.style.transform =
       `translate3d(calc(-${offset}% + ${deltaX}px), 0, 0)`;
   });
@@ -880,8 +921,6 @@ function initializeCarouselDrag(container) {
     }
   });
 
-  // Evita que un arrastre termine activando accidentalmente
-  // el botón "Leer más" de una diapositiva.
   container.addEventListener("click", event => {
     if (!suppressNextClick) return;
 
@@ -903,6 +942,7 @@ function renderPublications() {
   const visible = getVisiblePublications();
   const items = getCarouselItems();
 
+  stopCarousel();
   carouselIndex = 0;
 
   hideLegacyWelcome();
@@ -936,10 +976,11 @@ function renderPublications() {
 
   updateCarouselPosition();
   initializeCarouselDrag(container);
+  startCarousel();
 }
 
 // ============================================================
-// NAVEGACIÓN MANUAL DEL CARRUSEL
+// NAVEGACIÓN DEL CARRUSEL
 // ============================================================
 
 function updateCarouselPosition() {
@@ -949,7 +990,8 @@ function updateCarouselPosition() {
 
   if (!track || !slides.length) return;
 
-  track.style.transform = `translate3d(-${carouselIndex * 100}%, 0, 0)`;
+  track.style.transform =
+    `translate3d(-${carouselIndex * 100}%, 0, 0)`;
 
   slides.forEach((slide, index) => {
     const active = index === carouselIndex;
@@ -984,6 +1026,7 @@ function goToCarouselSlide(index) {
   carouselIndex = index;
 
   updateCarouselPosition();
+  restartCarouselTimer();
 }
 
 // ============================================================
