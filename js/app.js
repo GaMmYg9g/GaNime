@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ============================================================
@@ -458,26 +459,45 @@ function hideLegacyWelcome() {
 }
 
 function ensurePublicationsContainer() {
-  let container = $("#publications-section");
+  const existingCarousel = $("#publications-carousel");
 
-  if (container) return container;
+  if (existingCarousel) {
+    return existingCarousel;
+  }
 
-  container = document.createElement("section");
-  container.id = "publications-section";
-  container.className = "publications-section";
+  let section = $("#publications-section");
+
+  if (section) {
+    const container = document.createElement("div");
+    container.id = "publications-carousel";
+    container.className = "publications-carousel";
+
+    section.appendChild(container);
+    return container;
+  }
+
+  section = document.createElement("section");
+  section.id = "publications-section";
+  section.className = "publications-section";
+
+  const container = document.createElement("div");
+  container.id = "publications-carousel";
+  container.className = "publications-carousel";
+
+  section.appendChild(container);
 
   const hero = $("#hero-section");
 
   if (hero) {
-    hero.appendChild(container);
+    hero.insertAdjacentElement("afterend", section);
   } else {
     const catalog = $("#catalog-section");
 
     if (catalog?.parentElement) {
-      catalog.parentElement.insertBefore(container, catalog);
+      catalog.parentElement.insertBefore(section, catalog);
     } else {
       const main = $("main") || document.body;
-      main.appendChild(container);
+      main.appendChild(section);
     }
   }
 
@@ -716,14 +736,10 @@ function renderPublications() {
   const items = getCarouselItems();
 
   stopCarousel();
-
-  // Cada carga comienza por la bienvenida.
   carouselIndex = 0;
 
-  // Ocultar el mensaje antiguo del hero, no el nuevo.
   hideLegacyWelcome();
 
-  // Mantener las clases originales de la sección.
   container.classList.add("ganime-welcome-carousel");
   container.classList.remove("hidden");
 
@@ -774,7 +790,6 @@ function renderPublications() {
 
   updateCarouselPosition(false);
 
-  // Solo activar el cambio automático si hay más de una diapositiva.
   if (items.length > 1) {
     startCarousel();
   }
@@ -894,8 +909,6 @@ async function loadPublications() {
     console.error("GaNime - Error cargando publicaciones:", error);
 
     publicaciones = [];
-
-    // Aunque falle la consulta, la bienvenida permanece visible.
     renderPublications();
   }
 }
@@ -1517,13 +1530,19 @@ function ensureFavoritesSection() {
   section.id = "favorites-section";
   section.className = "favorites-section";
 
-  const catalog = $("#catalog-section");
+  const home = $("#home-view");
 
-  if (catalog?.parentElement) {
-    catalog.parentElement.insertBefore(section, catalog);
+  if (home) {
+    home.appendChild(section);
   } else {
-    const main = $("main") || document.body;
-    main.appendChild(section);
+    const catalog = $("#catalog-section");
+
+    if (catalog?.parentElement) {
+      catalog.parentElement.insertBefore(section, catalog);
+    } else {
+      const main = $("main") || document.body;
+      main.appendChild(section);
+    }
   }
 
   return section;
@@ -1599,7 +1618,10 @@ function updateModalState() {
   const animeOpen = animeModal &&
     !animeModal.classList.contains("hidden");
 
+  const cartIsPage = cartModal?.classList.contains("cart-page-view");
+
   const cartOpen = cartModal &&
+    !cartIsPage &&
     !cartModal.classList.contains("hidden");
 
   const publicationOpen = publicationModal &&
@@ -2076,10 +2098,23 @@ function renderCart() {
 }
 
 function openCart() {
-  const modal = $("#cart-modal");
-  if (!modal) return;
-
   renderCart();
+
+  const modal = $("#cart-modal");
+
+  if (modal?.classList.contains("cart-page-view")) {
+    if (window.GaNimeNavigation?.goTo) {
+      window.GaNimeNavigation.goTo("pedidos");
+    } else {
+      modal.classList.remove("hidden");
+      modal.setAttribute("aria-hidden", "false");
+    }
+
+    updateModalState();
+    return;
+  }
+
+  if (!modal) return;
 
   modal.classList.remove("hidden");
   modal.setAttribute("aria-hidden", "false");
@@ -2090,6 +2125,18 @@ function openCart() {
 function closeCart() {
   const modal = $("#cart-modal");
   if (!modal) return;
+
+  if (modal.classList.contains("cart-page-view")) {
+    if (window.GaNimeNavigation?.goTo) {
+      window.GaNimeNavigation.goTo("inicio");
+    } else {
+      modal.classList.add("hidden");
+      modal.setAttribute("aria-hidden", "true");
+    }
+
+    updateModalState();
+    return;
+  }
 
   modal.classList.add("hidden");
   modal.setAttribute("aria-hidden", "true");
@@ -2237,6 +2284,10 @@ function openSearch() {
 
   if (!section || !input) return;
 
+  if (window.GaNimeNavigation?.goTo) {
+    window.GaNimeNavigation.goTo("catalogo");
+  }
+
   section.classList.add("visible");
 
   section.scrollIntoView({
@@ -2254,6 +2305,13 @@ function openSearch() {
 // ============================================================
 
 function navigate(section) {
+  const validViews = ["inicio", "catalogo", "pedidos"];
+
+  if (validViews.includes(section) && window.GaNimeNavigation?.goTo) {
+    window.GaNimeNavigation.goTo(section);
+    return;
+  }
+
   $$(".nav-item").forEach(item => {
     item.classList.toggle(
       "active",
@@ -2339,10 +2397,19 @@ function bindEvents() {
   });
 
   $("#explore-button")?.addEventListener("click", () => {
+    if (window.GaNimeNavigation?.goTo) {
+      window.GaNimeNavigation.goTo("catalogo");
+      return;
+    }
+
     $("#catalog-section")?.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
+  });
+
+  $("#footer-catalog-button")?.addEventListener("click", () => {
+    window.GaNimeNavigation?.goTo("catalogo");
   });
 
   $("#cart-button")?.addEventListener("click", openCart);
