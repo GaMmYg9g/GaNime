@@ -471,8 +471,6 @@
 
 /* ============================================================
    CARRUSEL DE BIENVENIDA Y PUBLICACIONES
-   Más ancho, más panorámico y con imagen más visible.
-   Rotación controlada desde app.js cada 5 segundos.
    ============================================================ */
 
 .ganime-welcome-carousel {
@@ -579,21 +577,26 @@
   transform: scale(1.015);
 }
 
-/* Degradado suave: texto legible sin ocultar la imagen */
+/* Degradado continuo y difuminado */
 
 .ganime-carousel-image::after {
   position: absolute;
   inset: 0;
   z-index: 1;
-  background: linear-gradient(
-    90deg,
-    rgba(10, 7, 17, .78) 0%,
-    rgba(10, 7, 17, .58) 20%,
-    rgba(10, 7, 17, .32) 38%,
-    rgba(10, 7, 17, .12) 58%,
-    rgba(10, 7, 17, .03) 78%,
-    transparent 100%
-  );
+  background:
+    linear-gradient(
+      90deg,
+      rgba(10, 7, 17, .84) 0%,
+      rgba(10, 7, 17, .81) 8%,
+      rgba(10, 7, 17, .75) 17%,
+      rgba(10, 7, 17, .65) 27%,
+      rgba(10, 7, 17, .52) 38%,
+      rgba(10, 7, 17, .38) 49%,
+      rgba(10, 7, 17, .25) 61%,
+      rgba(10, 7, 17, .14) 73%,
+      rgba(10, 7, 17, .06) 86%,
+      rgba(10, 7, 17, 0) 100%
+    );
   content: "";
   pointer-events: none;
 }
@@ -1404,7 +1407,7 @@
     font-size: .74rem;
   }
 
-  /* Banner móvil: más panorámico y menos oscuro */
+  /* Banner móvil */
 
   .ganime-welcome-carousel {
     width: calc(100% + 24px);
@@ -1442,15 +1445,22 @@
     object-position: center;
   }
 
+  /* Degradado móvil más amplio y continuo */
+
   .ganime-carousel-image::after {
-    background: linear-gradient(
-      90deg,
-      rgba(10, 7, 17, .78) 0%,
-      rgba(10, 7, 17, .58) 27%,
-      rgba(10, 7, 17, .28) 52%,
-      rgba(10, 7, 17, .06) 78%,
-      transparent 100%
-    );
+    background:
+      linear-gradient(
+        90deg,
+        rgba(10, 7, 17, .84) 0%,
+        rgba(10, 7, 17, .80) 9%,
+        rgba(10, 7, 17, .73) 19%,
+        rgba(10, 7, 17, .62) 30%,
+        rgba(10, 7, 17, .49) 42%,
+        rgba(10, 7, 17, .34) 55%,
+        rgba(10, 7, 17, .21) 68%,
+        rgba(10, 7, 17, .10) 82%,
+        rgba(10, 7, 17, 0) 100%
+      );
   }
 
   .ganime-carousel-content {
