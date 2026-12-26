@@ -4,9 +4,7 @@
    Diseño oscuro / violeta neón
    ============================================================ */
 
-/* ============================================================
-   VARIABLES
-   ============================================================ */
+/* VARIABLES */
 
 :root {
   --catalog-bg: #09080f;
@@ -24,9 +22,7 @@
   --catalog-shadow: 0 12px 35px rgba(0, 0, 0, .3);
 }
 
-/* ============================================================
-   SECCIONES GENERALES
-   ============================================================ */
+/* SECCIONES GENERALES */
 
 #featured-section,
 #recent-section,
@@ -61,9 +57,7 @@
   text-transform: uppercase;
 }
 
-/* ============================================================
-   TÍTULOS DE SECCIÓN
-   ============================================================ */
+/* TÍTULOS */
 
 .section-heading,
 .catalog-heading,
@@ -96,9 +90,7 @@
   line-height: 1.55;
 }
 
-/* ============================================================
-   CUADRÍCULA DEL CATÁLOGO
-   ============================================================ */
+/* CUADRÍCULA */
 
 #anime-grid,
 .anime-grid {
@@ -110,9 +102,7 @@
   align-items: stretch;
 }
 
-/* ============================================================
-   TARJETAS DE ANIME
-   ============================================================ */
+/* TARJETAS */
 
 .anime-card {
   position: relative;
@@ -160,9 +150,7 @@
   outline-offset: 3px;
 }
 
-/* ============================================================
-   PORTADAS
-   ============================================================ */
+/* PORTADAS */
 
 .anime-card-image {
   position: relative;
@@ -215,9 +203,7 @@
   letter-spacing: .08em;
 }
 
-/* ============================================================
-   INFORMACIÓN DE TARJETAS
-   ============================================================ */
+/* INFORMACIÓN DE TARJETAS */
 
 .anime-card-info {
   display: flex;
@@ -274,9 +260,7 @@
   white-space: nowrap;
 }
 
-/* ============================================================
-   BOTONES DE LAS TARJETAS
-   ============================================================ */
+/* BOTONES DE TARJETAS */
 
 .anime-card-actions {
   display: flex;
@@ -329,9 +313,7 @@
   font-weight: 500;
 }
 
-/* ============================================================
-   TARJETAS COMPACTAS
-   ============================================================ */
+/* TARJETAS COMPACTAS */
 
 .compact-card {
   width: 100%;
@@ -349,9 +331,7 @@
   padding: 0 9px 9px;
 }
 
-/* ============================================================
-   CARRUSELES HORIZONTALES DE ANIMES
-   ============================================================ */
+/* CARRUSELES HORIZONTALES */
 
 .horizontal-track,
 #featured-list,
@@ -399,9 +379,7 @@
   background: var(--catalog-purple);
 }
 
-/* ============================================================
-   MIS FAVORITOS
-   ============================================================ */
+/* FAVORITOS */
 
 .favorites-section {
   width: 100%;
@@ -470,21 +448,18 @@
 }
 
 /* ============================================================
-   CARRUSEL DE BIENVENIDA Y PUBLICACIONES
+   BANNER GANIME — 97% DE ANCHO
+   Más ancho que alto, centrado y sin degradado.
    ============================================================ */
 
 .ganime-welcome-carousel {
   display: block;
   position: relative;
-
-  /* Ancho completo de la pantalla */
-  width: 100vw;
-  max-width: 100vw;
+  width: 97%;
+  max-width: 1500px;
   min-width: 0;
-  margin: 0 0 32px;
-  margin-left: calc(50% - 50vw);
-  margin-right: calc(50% - 50vw);
-
+  height: 230px;
+  margin: 0 auto 32px;
   overflow: hidden;
   border: 1px solid var(--catalog-border);
   border-radius: 18px;
@@ -496,7 +471,8 @@
   display: flex;
   position: relative;
   width: 100%;
-  min-height: clamp(190px, 23vw, 255px);
+  height: 100%;
+  min-height: 0;
   isolation: isolate;
   touch-action: pan-y;
   cursor: grab;
@@ -516,7 +492,7 @@
   flex: 0 0 100%;
   width: 100%;
   min-width: 100%;
-  height: clamp(190px, 23vw, 255px);
+  height: 100%;
   min-height: 0;
   overflow: hidden;
   opacity: 1;
@@ -535,7 +511,7 @@
   display: none !important;
 }
 
-/* Bienvenida predeterminada */
+/* BIENVENIDA PREDETERMINADA */
 
 .ganime-carousel-welcome-art,
 .ganime-carousel-image-placeholder {
@@ -553,7 +529,7 @@
     linear-gradient(125deg, #211332 0%, #100d18 55%, #09070f 100%);
 }
 
-/* Imagen de fondo */
+/* IMAGEN */
 
 .ganime-carousel-image {
   position: absolute;
@@ -561,8 +537,6 @@
   z-index: 0;
   width: 100%;
   height: 100%;
-  min-width: 0;
-  min-height: 0;
   overflow: hidden;
   background: #171022;
 }
@@ -571,9 +545,8 @@
   display: block;
   width: 100%;
   height: 100%;
-  min-height: 0;
   object-fit: cover;
-  object-position: center 35%;
+  object-position: center;
   transition: transform .8s ease;
   pointer-events: none;
 }
@@ -582,30 +555,18 @@
   transform: scale(1.015);
 }
 
-/* ============================================================
-   DEGRADADO SUAVE — SIN FRANJAS NI DIVISIONES
-   Oscuro a la izquierda, transparente a la derecha.
-   Un solo degradado continuo para evitar bandas.
-   ============================================================ */
+/* CAPA OSCURA UNIFORME: SIN DEGRADADOS */
 
 .ganime-carousel-image::after {
   position: absolute;
   inset: 0;
   z-index: 1;
-
-  background: linear-gradient(
-    90deg,
-    rgba(10, 7, 17, .94) 0%,
-    rgba(10, 7, 17, 0) 100%
-  );
-
+  background: rgba(8, 5, 14, .32);
   content: "";
   pointer-events: none;
 }
 
-/* ============================================================
-   TEXTO DE BIENVENIDA GANIME
-   ============================================================ */
+/* TEXTO DE BIENVENIDA */
 
 .ganime-carousel-welcome-mark {
   display: block;
@@ -632,7 +593,7 @@
   text-shadow: 0 2px 10px rgba(0, 0, 0, .8);
 }
 
-/* Texto superpuesto */
+/* CONTENIDO */
 
 .ganime-carousel-content {
   position: absolute;
@@ -720,7 +681,7 @@
   background: var(--catalog-purple-light);
 }
 
-/* Sin flechas */
+/* SIN FLECHAS */
 
 .ganime-carousel-controls,
 .ganime-carousel-arrow,
@@ -729,7 +690,7 @@
   display: none !important;
 }
 
-/* Indicadores */
+/* INDICADORES */
 
 .ganime-carousel-indicators {
   position: absolute;
@@ -765,14 +726,14 @@
   background: var(--catalog-purple-light);
 }
 
-/* Sin barra de progreso */
+/* SIN BARRA DE PROGRESO */
 
 .ganime-carousel-progress,
 .ganime-carousel-progress-bar {
   display: none !important;
 }
 
-/* Bienvenida alternativa */
+/* BIENVENIDA ALTERNATIVA */
 
 .ganime-welcome-fallback {
   display: flex;
@@ -806,9 +767,7 @@
   line-height: 1.65;
 }
 
-/* ============================================================
-   PUBLICACIONES
-   ============================================================ */
+/* PUBLICACIONES */
 
 .publications-section {
   width: 100%;
@@ -1004,9 +963,7 @@
   font-weight: 900;
 }
 
-/* ============================================================
-   MODAL DE PUBLICACIONES
-   ============================================================ */
+/* MODAL DE PUBLICACIONES */
 
 .publication-modal {
   position: fixed;
@@ -1155,9 +1112,7 @@
   max-width: 260px;
 }
 
-/* ============================================================
-   ESTADOS DE CARGA Y VACÍO
-   ============================================================ */
+/* ESTADOS DE CARGA Y VACÍO */
 
 .loading-state,
 .empty-state {
@@ -1200,9 +1155,7 @@
   }
 }
 
-/* ============================================================
-   PAGINACIÓN Y BOTONES GENERALES
-   ============================================================ */
+/* PAGINACIÓN Y BOTONES */
 
 #load-more {
   display: block;
@@ -1252,9 +1205,7 @@
   background: rgba(165, 108, 255, .2);
 }
 
-/* ============================================================
-   NOTIFICACIONES
-   ============================================================ */
+/* NOTIFICACIONES */
 
 #toast-container {
   position: fixed;
@@ -1292,9 +1243,7 @@
   }
 }
 
-/* ============================================================
-   RESPONSIVE — TABLETS
-   ============================================================ */
+/* TABLETS */
 
 @media (min-width: 600px) {
   #anime-grid,
@@ -1326,9 +1275,7 @@
   }
 }
 
-/* ============================================================
-   RESPONSIVE — ESCRITORIO
-   ============================================================ */
+/* ESCRITORIO */
 
 @media (min-width: 950px) {
   #anime-grid,
@@ -1358,6 +1305,10 @@
   .anime-card-info h3 {
     font-size: 1rem;
   }
+
+  .ganime-welcome-carousel {
+    height: 230px;
+  }
 }
 
 @media (min-width: 1300px) {
@@ -1379,9 +1330,7 @@
   }
 }
 
-/* ============================================================
-   RESPONSIVE — MÓVILES
-   ============================================================ */
+/* MÓVILES */
 
 @media (max-width: 599px) {
   .section-heading,
@@ -1438,27 +1387,28 @@
     font-size: .74rem;
   }
 
-  /* Banner móvil a todo el ancho */
+  /* BANNER: 97% DE ANCHO Y 180PX DE ALTO */
 
   .ganime-welcome-carousel {
-    width: 100vw;
-    max-width: 100vw;
-    margin-left: calc(50% - 50vw);
-    margin-right: calc(50% - 50vw);
+    width: 97%;
+    max-width: 1500px;
+    height: 180px;
+    margin: 0 auto 28px;
     border-radius: 14px;
   }
 
   .ganime-carousel-track {
-    min-height: 185px;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
   }
 
   .ganime-carousel-slide {
-    display: block;
     flex: 0 0 100%;
     width: 100%;
     min-width: 100%;
-    height: 185px;
-    min-height: 185px;
+    height: 180px;
+    min-height: 180px;
   }
 
   .ganime-carousel-image {
@@ -1466,32 +1416,26 @@
     inset: 0;
     width: 100%;
     height: 100%;
-    min-height: 0;
   }
 
   .ganime-carousel-image img {
     width: 100%;
     height: 100%;
-    min-height: 0;
     object-fit: cover;
     object-position: center;
   }
 
-  /* El mismo degradado continuo en móvil */
+  /* CAPA OSCURA UNIFORME EN MÓVILES */
 
   .ganime-carousel-image::after {
-    background: linear-gradient(
-      90deg,
-      rgba(10, 7, 17, .94) 0%,
-      rgba(10, 7, 17, 0) 100%
-    );
+    background: rgba(8, 5, 14, .32);
   }
 
   .ganime-carousel-content {
     position: absolute;
     inset: 0;
     z-index: 2;
-    width: 82%;
+    width: 85%;
     padding: 15px 14px 43px;
   }
 
@@ -1568,9 +1512,7 @@
   }
 }
 
-/* ============================================================
-   ESPACIADO EXCLUSIVO DE AÑADIDOS RECIENTEMENTE
-   ============================================================ */
+/* ESPACIADO DE AÑADIDOS RECIENTEMENTE */
 
 #recent-list {
   gap: 20px;
@@ -1582,9 +1524,7 @@
   }
 }
 
-/* ============================================================
-   ACCESIBILIDAD
-   ============================================================ */
+/* ACCESIBILIDAD */
 
 @media (prefers-reduced-motion: reduce) {
   *,
