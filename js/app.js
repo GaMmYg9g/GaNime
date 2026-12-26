@@ -440,9 +440,6 @@ function sortPublications(items) {
 // CONTENEDOR DEL CARRUSEL
 // ============================================================
 
-// Oculta completamente el banner antiguo.
-// La bienvenida ahora se muestra dentro del carrusel.
-
 function hideLegacyWelcome() {
   const hero = $("#hero-section");
 
@@ -454,38 +451,52 @@ function hideLegacyWelcome() {
 }
 
 function ensurePublicationsContainer() {
-  const existingCarousel = $("#publications-carousel");
-
-  if (existingCarousel) {
-    return existingCarousel;
-  }
-
-  let section = $("#publications-section");
-
-  if (section) {
-    const container = document.createElement("div");
-    container.id = "publications-carousel";
-    container.className = "publications-carousel";
-
-    section.appendChild(container);
-    return container;
-  }
-
-  section = document.createElement("section");
-  section.id = "publications-section";
-  section.className = "publications-section";
-
-  const container = document.createElement("div");
-  container.id = "publications-carousel";
-  container.className = "publications-carousel";
-
-  section.appendChild(container);
-
   const hero = $("#hero-section");
 
-  if (hero) {
+  let section = $("#publications-section");
+  let container = $("#publications-carousel");
+
+  // Si existe el carrusel pero no su sección, creamos
+  // la sección y trasladamos el carrusel existente.
+  if (!section && container) {
+    section = document.createElement("section");
+    section.id = "publications-section";
+    section.className = "publications-section";
+
+    container.replaceWith(section);
+    section.appendChild(container);
+  }
+
+  // Si no existe la sección, la creamos.
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "publications-section";
+    section.className = "publications-section";
+  }
+
+  // Si el contenedor existe fuera de la sección,
+  // lo trasladamos en lugar de crear otro.
+  if (container && !section.contains(container)) {
+    section.appendChild(container);
+  }
+
+  // Si no existe el contenedor, creamos uno.
+  if (!container) {
+    container = document.createElement("div");
+    container.id = "publications-carousel";
+    container.className = "publications-carousel";
+    section.appendChild(container);
+  }
+
+  // Garantizamos que la sección no quede dentro
+  // del banner antiguo que vamos a ocultar.
+  if (hero && hero.contains(section)) {
     hero.insertAdjacentElement("afterend", section);
-  } else {
+  }
+
+  // Si la sección todavía no está en el documento,
+  // la colocamos antes del catálogo.
+  if (!section.isConnected) {
     const catalog = $("#catalog-section");
 
     if (catalog?.parentElement) {
@@ -733,6 +744,8 @@ function renderPublications() {
   stopCarousel();
   carouselIndex = 0;
 
+  // Primero garantizamos que el carrusel esté fuera
+  // del banner antiguo y después ocultamos ese banner.
   hideLegacyWelcome();
 
   container.classList.add("ganime-welcome-carousel");
