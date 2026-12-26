@@ -800,3 +800,75 @@ body.light-theme .anime-saga-card.is-current > strong {
     transition: none;
   }
 }
+
+/* =========================================================
+   INFORMACIÓN TÉCNICA DEL ANIME
+   Duración, audio y subtítulos
+   ========================================================= */
+
+.anime-detail .anime-extra-info {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin: 0 0 20px;
+}
+
+.anime-detail .anime-extra-info > span {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px 11px;
+  overflow-wrap: anywhere;
+  border: 1px solid rgba(165, 108, 255, .25);
+  border-radius: 8px;
+  background: rgba(165, 108, 255, .09);
+  color: #d8c3ff;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.anime-detail .anime-extra-duration {
+  border-color: rgba(255, 215, 106, .3) !important;
+  background: rgba(255, 215, 106, .08) !important;
+  color: #ffd76a !important;
+}
+
+.anime-detail .anime-extra-audio {
+  color: #c49aff !important;
+}
+
+.anime-detail .anime-extra-subtitles {
+  color: #b9a8d5 !important;
+}
+
+/* Modo claro */
+
+body.light-theme .anime-detail .anime-extra-info > span {
+  border-color: rgba(115, 65, 190, .2);
+  background: rgba(155, 92, 255, .07);
+  color: #65409c;
+}
+
+body.light-theme .anime-detail .anime-extra-duration {
+  border-color: rgba(180, 130, 20, .25) !important;
+  background: rgba(255, 215, 106, .13) !important;
+  color: #856000 !important;
+}
+
+/* Móviles */
+
+@media (max-width: 600px) {
+  .anime-detail .anime-extra-info {
+    gap: 6px;
+    margin-bottom: 16px;
+  }
+
+  .anime-detail .anime-extra-info > span {
+    padding: 7px 9px;
+    font-size: 10px;
+  }
+}
