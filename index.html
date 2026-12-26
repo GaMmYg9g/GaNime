@@ -19,13 +19,143 @@
   <link rel="stylesheet" href="./css/responsive.css">
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    /* =====================================================
+       NAVEGACIÓN ENTRE VISTAS INDEPENDIENTES
+       ===================================================== */
+
+    .ganime-view {
+      display: none;
+      width: 100%;
+      min-height: 65vh;
+      animation: ganimeViewIn .25s ease;
+    }
+
+    .ganime-view.active {
+      display: block;
+    }
+
+    @keyframes ganimeViewIn {
+      from {
+        opacity: 0;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .ganime-view[hidden] {
+      display: none !important;
+    }
+
+    .ganime-view {
+      padding-bottom: 35px;
+    }
+
+    /* El catálogo conserva su buscador y filtros */
+    #catalog-view #search-section {
+      display: block;
+    }
+
+    /* Pedidos como pantalla independiente */
+    #cart-modal.cart-page-view {
+      position: relative !important;
+      inset: auto !important;
+      z-index: auto !important;
+      display: block;
+      width: 100%;
+      height: auto;
+      min-height: 65vh;
+      padding: 20px 0 40px;
+      overflow: visible;
+      background: transparent;
+    }
+
+    #cart-modal.cart-page-view.hidden {
+      display: none !important;
+    }
+
+    #cart-modal.cart-page-view .modal-backdrop {
+      display: none !important;
+    }
+
+    #cart-modal.cart-page-view .cart-dialog {
+      position: relative !important;
+      inset: auto !important;
+      width: min(100% - 30px, 850px);
+      max-width: 850px;
+      max-height: none;
+      height: auto;
+      margin: 0 auto;
+      overflow: visible;
+      transform: none !important;
+    }
+
+    #cart-modal.cart-page-view .modal-close {
+      display: none;
+    }
+
+    .cart-page-back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0 15px 18px;
+      padding: 10px 16px;
+      border: 1px solid rgba(155, 92, 255, .35);
+      border-radius: 12px;
+      color: inherit;
+      background: rgba(155, 92, 255, .10);
+      font: inherit;
+      cursor: pointer;
+    }
+
+    /* Acceso al catálogo desde el pie de página */
+    .footer-catalog-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 15px;
+      padding: 11px 20px;
+      border: 1px solid rgba(155, 92, 255, .55);
+      border-radius: 12px;
+      color: inherit;
+      background: rgba(155, 92, 255, .12);
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: .2s ease;
+    }
+
+    .footer-catalog-button:hover {
+      background: rgba(155, 92, 255, .24);
+      transform: translateY(-2px);
+    }
+
+    .main-footer {
+      padding-bottom: 105px;
+    }
+
+    .bottom-navigation .nav-item {
+      cursor: pointer;
+    }
+
+    @media (min-width: 900px) {
+      .ganime-view {
+        min-height: 70vh;
+      }
+    }
+  </style>
 </head>
 
 <body>
   <div class="app-background"></div>
 
   <header class="main-header">
-    <a href="#" class="brand" aria-label="GaNime inicio">
+    <a href="#" class="brand" aria-label="GaNime inicio" data-open-view="inicio">
       <span class="brand-icon">G</span>
       <span>Ga<span class="brand-accent">Nime</span></span>
     </a>
@@ -40,66 +170,45 @@
   </header>
 
   <main>
-    <section id="search-section" class="search-section">
-      <div class="search-box">
-        <span>⌕</span>
-        <input id="search-input" type="search" placeholder="Buscar anime, película, saga..." autocomplete="off">
-        <button id="clear-search" aria-label="Limpiar búsqueda">×</button>
-      </div>
-    </section>
 
-    <section class="hero-section" id="hero-section">
-      <div class="hero-content">
-        <span class="hero-label">BIENVENIDO A GANIME</span>
-        <h1>Tu próximo anime<br><span>te está esperando.</span></h1>
-        <p>Explora historias, descubre nuevas aventuras y encuentra tus próximos favoritos.</p>
-        <button id="explore-button" class="primary-button">
-          Explorar catálogo <span>→</span>
-        </button>
-      </div>
-      <div class="hero-decoration"><span class="hero-symbol">ア</span></div>
-    </section>
+    <!-- =================================================
+         VISTA 1: INICIO
+         Solo presentación, novedades, recientes y favoritos
+         ================================================= -->
 
-    <section class="filters-section">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">EXPLORA</span>
-          <h2>Catálogo</h2>
+    <div id="home-view" class="ganime-view active">
+
+      <section class="hero-section" id="hero-section">
+        <div class="hero-content">
+          <span class="hero-label">BIENVENIDO A GANIME</span>
+          <h1>Tu próximo anime<br><span>te está esperando.</span></h1>
+          <p>Explora historias, descubre nuevas aventuras y encuentra tus próximos favoritos.</p>
+
+          <button id="explore-button" class="primary-button" type="button">
+            Explorar catálogo <span>→</span>
+          </button>
         </div>
-      </div>
 
-      <div class="filter-tabs" id="type-filters">
-        <button class="filter-chip active" data-type="todos">Todos</button>
-        <button class="filter-chip" data-type="serie">Series</button>
-        <button class="filter-chip" data-type="película">Películas</button>
-        <button class="filter-chip" data-type="ova">OVAs</button>
-        <button class="filter-chip" data-type="especial">Especiales</button>
-      </div>
-
-      <div class="filter-tools">
-        <select id="genre-filter">
-          <option value="">Todos los géneros</option>
-        </select>
-        <select id="sort-filter">
-          <option value="recientes">Más recientes</option>
-          <option value="valoracion">Mejor valorados</option>
-          <option value="nombre">Nombre A-Z</option>
-          <option value="antiguos">Más antiguos</option>
-        </select>
-      </div>
-    </section>
-
-    <div id="dynamic-sections" class="dynamic-sections">
-      <section class="catalog-section" id="featured-section">
-        <div class="section-heading">
-          <div>
-            <span class="eyebrow">SELECCIÓN GANIME</span>
-            <h2>Destacados</h2>
-          </div>
+        <div class="hero-decoration">
+          <span class="hero-symbol">ア</span>
         </div>
-        <div class="horizontal-track" id="featured-list"></div>
       </section>
 
+      <!-- Novedades y publicaciones -->
+      <section class="catalog-section" id="publications-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">MANTENTE AL DÍA</span>
+            <h2>Novedades</h2>
+          </div>
+        </div>
+
+        <div id="publications-carousel" class="ganime-welcome-carousel">
+          <div id="publications-container"></div>
+        </div>
+      </section>
+
+      <!-- Últimos animes añadidos -->
       <section class="catalog-section" id="recent-section">
         <div class="section-heading">
           <div>
@@ -107,78 +216,314 @@
             <h2>Últimas incorporaciones</h2>
           </div>
         </div>
+
         <div class="horizontal-track" id="recent-list"></div>
       </section>
+
+      <!-- Favoritos -->
+      <section class="catalog-section" id="favorites-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">TU COLECCIÓN PERSONAL</span>
+            <h2>Mis favoritos</h2>
+          </div>
+        </div>
+
+        <div id="favorites-list" class="anime-grid"></div>
+      </section>
+
     </div>
 
-    <section class="catalog-section all-catalog" id="catalog-section">
-      <div class="section-heading">
-        <div>
-          <span class="eyebrow">DESCUBRE TU HISTORIA</span>
-          <h2>Todos los animes</h2>
-          <p id="catalog-count">Explora nuestro catálogo</p>
+
+    <!-- =================================================
+         VISTA 2: CATÁLOGO
+         Buscador, filtros, destacados y catálogo completo
+         ================================================= -->
+
+    <div id="catalog-view" class="ganime-view" hidden>
+
+      <section id="search-section" class="search-section">
+        <div class="search-box">
+          <span>⌕</span>
+          <input
+            id="search-input"
+            type="search"
+            placeholder="Buscar anime, película, saga..."
+            autocomplete="off"
+          >
+          <button id="clear-search" aria-label="Limpiar búsqueda">×</button>
+        </div>
+      </section>
+
+      <section class="filters-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">EXPLORA</span>
+            <h2>Catálogo</h2>
+          </div>
+        </div>
+
+        <div class="filter-tabs" id="type-filters">
+          <button class="filter-chip active" data-type="todos">Todos</button>
+          <button class="filter-chip" data-type="serie">Series</button>
+          <button class="filter-chip" data-type="película">Películas</button>
+          <button class="filter-chip" data-type="ova">OVAs</button>
+          <button class="filter-chip" data-type="especial">Especiales</button>
+        </div>
+
+        <div class="filter-tools">
+          <select id="genre-filter">
+            <option value="">Todos los géneros</option>
+          </select>
+
+          <select id="sort-filter">
+            <option value="recientes">Más recientes</option>
+            <option value="valoracion">Mejor valorados</option>
+            <option value="nombre">Nombre A-Z</option>
+            <option value="antiguos">Más antiguos</option>
+          </select>
+        </div>
+      </section>
+
+      <!-- Destacados -->
+      <section class="catalog-section" id="featured-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">SELECCIÓN GANIME</span>
+            <h2>Destacados</h2>
+          </div>
+        </div>
+
+        <div class="horizontal-track" id="featured-list"></div>
+      </section>
+
+      <!-- Catálogo completo -->
+      <section class="catalog-section all-catalog" id="catalog-section">
+        <div class="section-heading">
+          <div>
+            <span class="eyebrow">DESCUBRE TU HISTORIA</span>
+            <h2>Todos los animes</h2>
+            <p id="catalog-count">Explora nuestro catálogo</p>
+          </div>
+        </div>
+
+        <div id="anime-grid" class="anime-grid"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <span>⌕</span>
+          <h3>No encontramos resultados</h3>
+          <p>Prueba con otro nombre o modifica los filtros.</p>
+        </div>
+
+        <button id="load-more" class="secondary-button hidden">
+          Ver más
+        </button>
+      </section>
+
+    </div>
+
+
+    <!-- =================================================
+         VISTA 3: PEDIDOS
+         Carrito como apartado independiente
+         ================================================= -->
+
+    <div id="orders-view" class="ganime-view" hidden>
+
+      <button class="cart-page-back" type="button" data-open-view="inicio">
+        ← Volver al inicio
+      </button>
+
+      <div id="cart-modal" class="modal cart-page-view hidden" aria-hidden="true">
+        <div class="modal-backdrop" data-close-cart></div>
+
+        <div class="cart-dialog">
+          <button class="modal-close" data-close-cart aria-label="Cerrar">×</button>
+
+          <div class="cart-heading">
+            <span class="eyebrow">TU SELECCIÓN</span>
+            <h2>Mis pedidos</h2>
+          </div>
+
+          <div id="cart-items"></div>
+          <div id="cart-summary"></div>
+
+          <button id="whatsapp-order" class="whatsapp-button">
+            Enviar pedido por WhatsApp
+          </button>
         </div>
       </div>
 
-      <div id="anime-grid" class="anime-grid"></div>
+    </div>
 
-      <div id="empty-state" class="empty-state hidden">
-        <span>⌕</span>
-        <h3>No encontramos resultados</h3>
-        <p>Prueba con otro nombre o modifica los filtros.</p>
-      </div>
-
-      <button id="load-more" class="secondary-button hidden">Ver más</button>
-    </section>
   </main>
 
+
+  <!-- Navegación principal -->
   <nav class="bottom-navigation" aria-label="Navegación principal">
-    <button class="nav-item active" data-nav="inicio">
-      <span>⌂</span><small>Inicio</small>
+
+    <button class="nav-item active" data-nav="inicio" type="button">
+      <span>⌂</span>
+      <small>Inicio</small>
     </button>
-    <button class="nav-item" data-nav="catalogo">
-      <span>▦</span><small>Catálogo</small>
+
+    <button class="nav-item" data-nav="catalogo" type="button">
+      <span>▦</span>
+      <small>Catálogo</small>
     </button>
-    <button class="nav-item" data-nav="buscar">
-      <span>⌕</span><small>Buscar</small>
+
+    <button class="nav-item" data-nav="pedidos" type="button">
+      <span>♡</span>
+      <small>Pedidos</small>
     </button>
-    <button class="nav-item" data-nav="pedidos">
-      <span>♡</span><small>Pedidos</small>
-    </button>
+
   </nav>
 
+
+  <!-- Modal de detalles del anime -->
   <div id="anime-modal" class="modal hidden" aria-hidden="true">
     <div class="modal-backdrop" data-close-modal></div>
+
     <div class="modal-dialog">
       <button class="modal-close" data-close-modal aria-label="Cerrar">×</button>
       <div id="anime-detail"></div>
     </div>
   </div>
 
-  <div id="cart-modal" class="modal hidden" aria-hidden="true">
-    <div class="modal-backdrop" data-close-cart></div>
-    <div class="cart-dialog">
-      <button class="modal-close" data-close-cart aria-label="Cerrar">×</button>
-      <div class="cart-heading">
-        <span class="eyebrow">TU SELECCIÓN</span>
-        <h2>Mis pedidos</h2>
-      </div>
-      <div id="cart-items"></div>
-      <div id="cart-summary"></div>
-      <button id="whatsapp-order" class="whatsapp-button">
-        Enviar pedido por WhatsApp
-      </button>
-    </div>
-  </div>
 
+  <!-- Mensajes emergentes -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
+
+  <!-- Footer -->
   <footer class="main-footer">
     <p>© <span id="current-year"></span> GaNime</p>
     <span>Tu universo anime.</span>
+
+    <button
+      id="footer-catalog-button"
+      class="footer-catalog-button"
+      type="button"
+      data-open-view="catalogo"
+    >
+      Explorar catálogo <span>→</span>
+    </button>
   </footer>
 
+
+  <!-- Navegación entre vistas -->
+  <script>
+    (() => {
+      "use strict";
+
+      const views = {
+        inicio: document.getElementById("home-view"),
+        catalogo: document.getElementById("catalog-view"),
+        pedidos: document.getElementById("orders-view")
+      };
+
+      const navItems = document.querySelectorAll(".bottom-navigation [data-nav]");
+      const cartModal = document.getElementById("cart-modal");
+
+      function showView(name) {
+        if (!views[name]) return;
+
+        Object.entries(views).forEach(([key, element]) => {
+          const active = key === name;
+          element.hidden = !active;
+          element.classList.toggle("active", active);
+        });
+
+        navItems.forEach(button => {
+          const active = button.dataset.nav === name;
+          button.classList.toggle("active", active);
+        });
+
+        if (name === "pedidos") {
+          cartModal.classList.remove("hidden");
+          cartModal.setAttribute("aria-hidden", "false");
+        } else {
+          cartModal.classList.add("hidden");
+          cartModal.setAttribute("aria-hidden", "true");
+        }
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      // Navegación inferior: sustituye la navegación antigua por scroll.
+      document.addEventListener("click", event => {
+        const navButton = event.target.closest(".bottom-navigation [data-nav]");
+
+        if (navButton) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView(navButton.dataset.nav);
+          return;
+        }
+
+        const viewButton = event.target.closest("[data-open-view]");
+
+        if (viewButton) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView(viewButton.dataset.openView);
+          return;
+        }
+
+        const exploreButton = event.target.closest("#explore-button");
+
+        if (exploreButton) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView("catalogo");
+          return;
+        }
+
+        const searchButton = event.target.closest("#search-toggle");
+
+        if (searchButton) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView("catalogo");
+
+          setTimeout(() => {
+            document.getElementById("search-input")?.focus();
+          }, 250);
+
+          return;
+        }
+
+        const cartButton = event.target.closest("#cart-button");
+
+        if (cartButton) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView("pedidos");
+          return;
+        }
+
+        const closeCart = event.target.closest("[data-close-cart]");
+
+        if (closeCart) {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          showView("inicio");
+        }
+      }, true);
+
+      // Permite que otras partes de la aplicación cambien de vista.
+      window.GaNimeNavigation = {
+        goTo: showView,
+        currentView: "inicio"
+      };
+    })();
+  </script>
+
+
+  <!-- Aplicación principal -->
   <script type="module" src="./js/app.js"></script>
+
+  <!-- Service Worker -->
   <script>
     if ("serviceWorker" in navigator) {
       window.addEventListener("load", () => {
@@ -186,5 +531,6 @@
       });
     }
   </script>
+
 </body>
 </html>
