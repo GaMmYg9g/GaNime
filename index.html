@@ -118,7 +118,7 @@
     }
 
     /* =====================================================
-       IMÁGENES
+       IMÁGENES: ADAPTACIÓN COMPLETA AL CONTENEDOR
        ===================================================== */
 
     #publications-carousel .ganime-carousel-image {
@@ -128,9 +128,13 @@
       display: block !important;
       width: 100% !important;
       height: 100% !important;
-      min-height: 300px !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
+      max-width: none !important;
+      max-height: none !important;
       overflow: hidden !important;
       background: #171022;
+      box-sizing: border-box !important;
     }
 
     #publications-carousel .ganime-carousel-image img {
@@ -139,13 +143,16 @@
       display: block !important;
       width: 100% !important;
       height: 100% !important;
-      min-width: 100% !important;
-      min-height: 100% !important;
+      min-width: 0 !important;
+      min-height: 0 !important;
       max-width: none !important;
       max-height: none !important;
+      margin: 0 !important;
+      padding: 0 !important;
       object-fit: cover !important;
       object-position: center center !important;
       pointer-events: none;
+      box-sizing: border-box !important;
     }
 
     #publications-carousel .ganime-carousel-image::after {
@@ -381,10 +388,19 @@
         max-height: 300px !important;
       }
 
-      #publications-carousel .ganime-carousel-image,
+      #publications-carousel .ganime-carousel-image {
+        width: 100% !important;
+        height: 100% !important;
+        min-height: 0 !important;
+      }
+
       #publications-carousel .ganime-carousel-image img {
-        height: 300px !important;
-        min-height: 300px !important;
+        width: 100% !important;
+        height: 100% !important;
+        min-width: 0 !important;
+        min-height: 0 !important;
+        object-fit: cover !important;
+        object-position: center center !important;
       }
 
       #publications-carousel .ganime-carousel-content {
