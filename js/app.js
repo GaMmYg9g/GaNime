@@ -1,3 +1,4 @@
+
 "use strict";
 
 // ============================================================
@@ -2039,10 +2040,65 @@ function toggleFavorite(id) {
 // PEDIDOS / CARRITO
 // ============================================================
 
+// Obtiene el nombre de la temporada o parte, si existe.
+function getAnimePartLabel(anime) {
+  if (!anime) return "";
+
+  const fields = [
+    "nombre_temporada",
+    "season_name",
+    "temporada",
+    "season",
+    "nombre_parte",
+    "parte_nombre",
+    "parte",
+    "part",
+    "numero_temporada",
+    "season_number"
+  ];
+
+  for (const field of fields) {
+    const value = anime[field];
+
+    if (value === null || value === undefined || value === "") {
+      continue;
+    }
+
+    if (typeof value === "number" || /^\d+$/.test(String(value).trim())) {
+      const number = Number(value);
+
+      if (Number.isFinite(number) && number > 0) {
+        return `Temporada ${number}`;
+      }
+    }
+
+    const label = String(value).trim();
+
+    if (label) return label;
+  }
+
+  return "";
+}
+
+// Construye el título que se muestra en el carrito y WhatsApp.
+function getCartDisplayTitle(item) {
+  const title = String(item?.titulo || "Anime").trim();
+  const part = String(item?.temporada || "").trim();
+
+  if (!part) return title;
+
+  if (normalize(title).includes(normalize(part))) {
+    return title;
+  }
+
+  return `${title} — ${part}`;
+}
+
 function normalizeCartItem(item) {
   return {
     id: item.id,
     titulo: String(item.titulo || "Anime"),
+    temporada: String(item.temporada || ""),
     portada_url: safeImage(item.portada_url || ""),
     tipo: String(item.tipo || "Anime"),
     episode_size: String(item.episode_size || ""),
@@ -2090,6 +2146,7 @@ function refreshCartData() {
     return normalizeCartItem({
       id: anime.id,
       titulo: anime.titulo || item.titulo,
+      temporada: getAnimePartLabel(anime) || item.temporada,
       portada_url: getImage(anime) || item.portada_url,
       tipo: anime.tipo || item.tipo,
       episode_size: anime.episode_size || item.episode_size,
@@ -2121,6 +2178,7 @@ function addToCart(id) {
   cart.push(normalizeCartItem({
     id: anime.id,
     titulo: anime.titulo || "Sin título",
+    temporada: getAnimePartLabel(anime),
     portada_url: getImage(anime),
     tipo: anime.tipo || "Anime",
     episode_size: anime.episode_size || "",
@@ -2142,6 +2200,17 @@ function removeFromCart(id) {
 
   saveCart();
   showToast("Anime eliminado de tus pedidos.");
+}
+
+function clearCart() {
+  if (!cart.length) {
+    showToast("El carrito ya está vacío.");
+    return;
+  }
+
+  cart = [];
+  saveCart();
+  showToast("Se han eliminado todos los animes del carrito.");
 }
 
 function renderCart() {
@@ -2170,48 +2239,43 @@ function renderCart() {
 
   list.innerHTML = cart.map(item => {
     const image = safeImage(item.portada_url);
-    const totalSize = item.total_size || "";
-    const episodeSize = item.episode_size || "";
+    const displayTitle = getCartDisplayTitle(item);
+    const totalSize = item.total_size || "No especificado";
 
     return `
-      <article class="cart-item">
+      <article
+        class="cart-item"
+        data-action="open-anime"
+        data-id="${escapeHTML(item.id)}"
+        role="button"
+        tabindex="0"
+        aria-label="Abrir ficha de ${escapeHTML(displayTitle)}"
+      >
         <div class="cart-item-image">
           ${image
             ? `<img src="${escapeHTML(image)}"
-                alt="${escapeHTML(item.titulo)}"
-                loading="lazy">`
+                alt="${escapeHTML(displayTitle)}"
+                loading="lazy" decoding="async">`
             : `<div class="image-placeholder">ア</div>`
           }
         </div>
 
         <div class="cart-item-info">
-          <h3>${escapeHTML(item.titulo)}</h3>
+          <h3>${escapeHTML(displayTitle)}</h3>
 
           <span class="cart-item-type">
             ${escapeHTML(item.tipo || "Anime")}
           </span>
+        </div>
 
-          <div class="cart-item-sizes">
-            ${episodeSize ? `
-              <span>
-                <small>Por capítulo</small>
-                <strong>${escapeHTML(episodeSize)}</strong>
-              </span>
-            ` : ""}
-
-            <span>
-              <small>Tamaño total</small>
-              <strong>
-                ${escapeHTML(totalSize || "No especificado")}
-              </strong>
-            </span>
-          </div>
+        <div class="cart-item-size">
+          <strong>${escapeHTML(totalSize)}</strong>
         </div>
 
         <button class="cart-remove-button"
           data-action="remove-cart"
           data-id="${escapeHTML(item.id)}"
-          aria-label="Eliminar ${escapeHTML(item.titulo)}"
+          aria-label="Eliminar ${escapeHTML(displayTitle)}"
           title="Eliminar del pedido"
           type="button">×</button>
       </article>
@@ -2230,7 +2294,7 @@ function renderCart() {
       </div>
 
       <div class="cart-summary-row cart-total-size">
-        <span>Espacio total del pedido</span>
+        <span>Tamaño total</span>
         <strong>
           ${knownSizes ? formatFileSize(totalSize) : "Sin datos"}
         </strong>
@@ -2245,6 +2309,14 @@ function renderCart() {
         </p>
       ` : ""}
     </div>
+
+    <button
+      class="cart-clear-button"
+      type="button"
+      data-action="clear-cart"
+    >
+      Vaciar carrito
+    </button>
   `;
 }
 
@@ -2326,7 +2398,7 @@ function sendWhatsAppOrder() {
 
   const animeDetails = cart.map((item, index) => {
     const details = [
-      `*${index + 1}. ${item.titulo}*`,
+      `*${index + 1}. ${getCartDisplayTitle(item)}*`,
       `   Tipo: ${item.tipo || "Anime"}`,
       item.episode_size
         ? `   Tamaño por capítulo: ${item.episode_size}`
@@ -2580,13 +2652,22 @@ function bindEvents() {
     });
   });
 
-  // Acciones generales de tarjetas, fichas y publicaciones.
+  // Acciones generales de tarjetas, fichas, publicaciones y carrito.
 
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-action]");
     if (!button) return;
 
     const { action, id } = button.dataset;
+
+    // Vaciar carrito no necesita ID.
+    if (action === "clear-cart") {
+      event.preventDefault();
+      event.stopPropagation();
+      clearCart();
+      return;
+    }
+
     if (!id) return;
 
     switch (action) {
@@ -2599,6 +2680,8 @@ function bindEvents() {
         break;
 
       case "remove-cart":
+        event.preventDefault();
+        event.stopPropagation();
         removeFromCart(id);
         break;
 
@@ -2614,6 +2697,24 @@ function bindEvents() {
         sharePublication(id);
         break;
     }
+  });
+
+  // Abrir anime desde las filas del carrito con Enter o espacio.
+
+  document.addEventListener("keydown", event => {
+    if (event.key !== "Enter" && event.key !== " ") return;
+
+    const row = event.target.closest(
+      '.cart-item[data-action="open-anime"]'
+    );
+
+    if (!row) return;
+
+    // El botón de eliminar conserva su propia acción.
+    if (event.target.closest("button")) return;
+
+    event.preventDefault();
+    openAnime(row.dataset.id);
   });
 
   // Indicadores del carrusel.
