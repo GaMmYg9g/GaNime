@@ -1,4 +1,3 @@
-
 /* =========================================================
    GANIME — ESTILOS PRINCIPALES
    Diseño oscuro, anime y neón
@@ -78,16 +77,8 @@ body.light-theme .bottom-navigation {
 
 body.light-theme .app-background {
   background:
-    radial-gradient(
-      ellipse at 15% 5%,
-      rgba(155, 92, 255, .09),
-      transparent 35%
-    ),
-    radial-gradient(
-      ellipse at 90% 30%,
-      rgba(99, 217, 255, .07),
-      transparent 32%
-    ),
+    radial-gradient(ellipse at 15% 5%, rgba(155, 92, 255, .09), transparent 35%),
+    radial-gradient(ellipse at 90% 30%, rgba(99, 217, 255, .07), transparent 32%),
     var(--bg);
 }
 
@@ -139,9 +130,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  transition:
-    background-color .25s ease,
-    color .25s ease;
+  transition: background-color .25s ease, color .25s ease;
 }
 
 body,
@@ -214,16 +203,8 @@ body.modal-open {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(
-      ellipse at 15% 5%,
-      rgba(111, 51, 190, .13),
-      transparent 35%
-    ),
-    radial-gradient(
-      ellipse at 90% 30%,
-      rgba(80, 39, 139, .10),
-      transparent 32%
-    ),
+    radial-gradient(ellipse at 15% 5%, rgba(111, 51, 190, .13), transparent 35%),
+    radial-gradient(ellipse at 90% 30%, rgba(80, 39, 139, .10), transparent 32%),
     var(--bg);
 }
 
@@ -392,7 +373,6 @@ body.modal-open {
 
 /* =========================================================
    HERO ANTIGUO
-   Se sustituye por el carrusel de publicaciones
    ========================================================= */
 
 #hero-section,
@@ -522,6 +502,7 @@ body.modal-open {
 
 /* =========================================================
    CARRUSEL ÚNICO DE BIENVENIDA Y PUBLICACIONES
+   Navegación manual por gesto táctil o ratón
    ========================================================= */
 
 #publications-section {
@@ -543,16 +524,36 @@ body.modal-open {
 #ganime-carousel-track {
   display: flex;
   width: 100%;
-  transition: transform .65s cubic-bezier(.22, .61, .36, 1);
+  transition: transform .45s cubic-bezier(.22, .61, .36, 1);
   will-change: transform;
+
+  /* Permite desplazamiento vertical de la página,
+     pero deja el gesto horizontal al carrusel. */
+  touch-action: pan-y;
+  cursor: grab;
+
+  /* Evita seleccionar texto al arrastrar con ratón. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
 }
+
+/* Mientras se arrastra, el movimiento sigue directamente
+   al dedo o al ratón, sin animación intermedia. */
+#ganime-carousel-track.is-dragging {
+  cursor: grabbing;
+  transition: none !important;
+}
+
+/* Todas las diapositivas mantienen exactamente
+   el mismo ancho y la misma altura. */
 
 .ganime-carousel-slide {
   position: relative;
   flex: 0 0 100%;
   width: 100%;
-  height: clamp(230px, 34vw, 390px);
   min-width: 100%;
+  height: clamp(230px, 34vw, 390px);
   overflow: hidden;
   display: flex;
   align-items: flex-end;
@@ -560,21 +561,29 @@ body.modal-open {
   background: #151323;
 }
 
+/* Imagen de fondo completa. */
+
 .ganime-carousel-image {
   position: absolute;
   inset: 0;
-  z-index: -2;
+  z-index: 0;
   width: 100%;
   height: 100%;
+  max-width: none;
   object-fit: cover;
   object-position: center;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-drag: none;
 }
+
+/* Degradado para que el texto sea legible. */
 
 .ganime-carousel-slide::before {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -1;
+  z-index: 1;
   pointer-events: none;
   background: linear-gradient(
     90deg,
@@ -638,6 +647,8 @@ body.modal-open {
   font-size: 12px;
   font-weight: 800;
   transition: var(--transition);
+  user-select: auto;
+  -webkit-user-select: auto;
 }
 
 .ganime-carousel-content button:hover,
@@ -646,43 +657,17 @@ body.modal-open {
   transform: translateY(-2px);
 }
 
-/* Flechas */
+/* Las flechas quedan desactivadas.
+   La navegación se realiza con gestos y los indicadores. */
 
 #publications-carousel .carousel-arrow,
-#publications-carousel .ganime-carousel-arrow {
-  position: absolute;
-  top: 50%;
-  z-index: 10;
-  width: 39px;
-  height: 39px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, .25);
-  border-radius: 50%;
-  background: rgba(10, 8, 20, .65);
-  color: #fff;
-  font-size: 22px;
-  transform: translateY(-50%);
-  backdrop-filter: blur(8px);
+#publications-carousel .ganime-carousel-arrow,
+#publications-carousel [data-carousel-prev],
+#publications-carousel [data-carousel-next] {
+  display: none !important;
 }
 
-#publications-carousel .carousel-arrow:hover,
-#publications-carousel .ganime-carousel-arrow:hover {
-  border-color: var(--purple-light);
-  background: var(--purple-dark);
-}
-
-#publications-carousel .carousel-prev,
-#publications-carousel .ganime-carousel-prev {
-  left: 12px;
-}
-
-#publications-carousel .carousel-next,
-#publications-carousel .ganime-carousel-next {
-  right: 12px;
-}
-
-/* Indicadores */
+/* Indicadores inferiores: visibles y clicables. */
 
 #publications-carousel .carousel-indicators,
 #publications-carousel .ganime-carousel-indicators {
@@ -695,6 +680,7 @@ body.modal-open {
   justify-content: center;
   align-items: center;
   gap: 7px;
+  pointer-events: auto;
 }
 
 #publications-carousel .carousel-indicators button,
@@ -715,27 +701,18 @@ body.modal-open {
   background: var(--purple-light);
 }
 
-/* Barra de progreso */
+/* Sin temporizador visual ni barra de progreso. */
 
 #publications-carousel .carousel-progress,
 #publications-carousel .ganime-carousel-progress {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  z-index: 11;
-  height: 3px;
-  background: var(--purple);
+  display: none !important;
 }
 
-/* Diapositiva de bienvenida */
+/* Diapositiva de bienvenida. */
 
 .ganime-carousel-welcome-slide {
   background:
-    radial-gradient(
-      circle at 80% 25%,
-      rgba(155, 92, 255, .4),
-      transparent 35%
-    ),
+    radial-gradient(circle at 80% 25%, rgba(155, 92, 255, .4), transparent 35%),
     linear-gradient(120deg, #100b20, #35205b);
 }
 
@@ -1144,7 +1121,7 @@ body.modal-open {
   }
 
   .ganime-carousel-content {
-    padding: 22px 42px 30px 20px;
+    padding: 22px 20px 34px;
   }
 
   .ganime-carousel-content h1,
@@ -1156,23 +1133,6 @@ body.modal-open {
   .ganime-carousel-content p {
     font-size: 12px;
     line-height: 1.5;
-  }
-
-  #publications-carousel .carousel-arrow,
-  #publications-carousel .ganime-carousel-arrow {
-    width: 30px;
-    height: 30px;
-    font-size: 17px;
-  }
-
-  #publications-carousel .carousel-prev,
-  #publications-carousel .ganime-carousel-prev {
-    left: 6px;
-  }
-
-  #publications-carousel .carousel-next,
-  #publications-carousel .ganime-carousel-next {
-    right: 6px;
   }
 
   .catalog-section,
@@ -1265,7 +1225,7 @@ body.modal-open {
   }
 
   .ganime-carousel-content {
-    padding-right: 35px;
+    padding-right: 16px;
     padding-left: 16px;
   }
 
@@ -1287,10 +1247,6 @@ body.modal-open {
    ========================================================= */
 
 @media (max-height: 500px) and (orientation: landscape) {
-  .hero-content h1 {
-    font-size: 30px;
-  }
-
   .bottom-navigation {
     padding-top: 5px;
     padding-bottom: 5px;
@@ -1298,6 +1254,10 @@ body.modal-open {
 
   .nav-item span {
     font-size: 18px;
+  }
+
+  .ganime-carousel-slide {
+    height: 220px;
   }
 }
 
