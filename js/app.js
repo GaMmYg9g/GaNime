@@ -2115,14 +2115,25 @@ function sendWhatsAppOrder() {
     return;
   }
 
-  const lines = cart.map((item, index) => {
+  const now = new Date();
+
+  const formattedDate = new Intl.DateTimeFormat("es", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric"
+  }).format(now);
+
+  const separator = "━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━";
+
+  const animeDetails = cart.map((item, index) => {
     const details = [
-      `${index + 1}. ${item.titulo}`,
+      `*${index + 1}. ${item.titulo}*`,
       `   Tipo: ${item.tipo || "Anime"}`,
-      `   Tamaño total: ${item.total_size || "No especificado"}`,
       item.episode_size
-        ? `   Por capítulo: ${item.episode_size}`
-        : ""
+        ? `   Tamaño por capítulo: ${item.episode_size}`
+        : "",
+      `   Tamaño total: ${item.total_size || "No especificado"}`
     ].filter(Boolean);
 
     return details.join("\n");
@@ -2131,16 +2142,41 @@ function sendWhatsAppOrder() {
   const knownSizes = getCartSizeCount();
   const totalSize = getTotalCartSize();
 
-  const totalLine = knownSizes
-    ? `\nEspacio total del pedido: ${formatFileSize(totalSize)}`
-    : "\nEspacio total del pedido: No disponible";
+  const totalSizeText = knownSizes
+    ? formatFileSize(totalSize)
+    : "No disponible";
+
+  const initialMessage = String(
+    CONFIG.whatsapp?.mensajeInicial || ""
+  ).trim();
 
   const message = [
-    CONFIG.whatsapp?.mensajeInicial ||
-      "¡Hola! Quiero realizar un pedido en GaNime.",
+    "*NUEVA SOLICITUD - GANIME*",
+    formattedDate,
+    separator,
     "",
-    ...lines,
-    totalLine
+    ...(initialMessage ? [initialMessage, ""] : []),
+    "*DETALLE DE LOS ANIMES SOLICITADOS*",
+    "",
+    ...animeDetails.flatMap((detail, index) => [
+      detail,
+      ...(index < animeDetails.length - 1 ? [""] : [])
+    ]),
+    "",
+    separator,
+    "",
+    "*RESUMEN DE LA SOLICITUD*",
+    "",
+    `   Animes solicitados: ${cart.length}`,
+    `   Espacio total: ${totalSizeText}`,
+    "",
+    separator,
+    "",
+    "¡Solicitud enviada!",
+    "Gracias por elegir GaNime.",
+    "Te responderemos lo antes posible.",
+    "",
+    "*¡Disfruta del anime!* 🍥"
   ].join("\n");
 
   const url =
