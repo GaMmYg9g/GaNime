@@ -1174,3 +1174,320 @@ animation-iteration-count: 1 !important;
 transition-duration: .01ms !important;
 }
 }
+
+/* =========================================================
+   GANIME — CARRUSEL ÚNICO DE BIENVENIDA Y PUBLICACIONES
+   ========================================================= */
+
+/* Ocultar el antiguo banner de bienvenida */
+#hero-section,
+.hero-section {
+  display: none !important;
+}
+
+/* Sección del carrusel */
+#publications-section {
+  width: min(92%, var(--content-width));
+  margin: 22px auto 38px;
+}
+
+/* Contenedor principal */
+#publications-carousel {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-xl);
+  background: #100e1c;
+  box-shadow: 0 15px 45px rgba(0, 0, 0, .3);
+}
+
+/* Pista */
+#ganime-carousel-track {
+  display: flex;
+  width: 100%;
+  transition: transform .65s cubic-bezier(.22, .61, .36, 1);
+  will-change: transform;
+}
+
+/* Todas las diapositivas tienen el mismo tamaño */
+.ganime-carousel-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: clamp(230px, 34vw, 390px);
+  min-width: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+  isolation: isolate;
+  background: #151323;
+}
+
+/* Imagen de fondo */
+.ganime-carousel-image {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Oscurecimiento para leer el texto */
+.ganime-carousel-slide::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    rgba(5, 4, 12, .94) 0%,
+    rgba(5, 4, 12, .76) 45%,
+    rgba(5, 4, 12, .18) 100%
+  );
+}
+
+/* Texto superpuesto */
+.ganime-carousel-content {
+  position: relative;
+  z-index: 2;
+  width: min(100%, 760px);
+  padding: clamp(20px, 5vw, 48px);
+  color: #fff;
+}
+
+/* Textos internos */
+.ganime-carousel-content h1,
+.ganime-carousel-content h2,
+.ganime-carousel-content h3 {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: clamp(23px, 4vw, 39px);
+  font-weight: 900;
+  line-height: 1.12;
+  letter-spacing: -.8px;
+  text-shadow: 0 3px 15px rgba(0, 0, 0, .5);
+}
+
+.ganime-carousel-content p {
+  max-width: 560px;
+  margin: 0 0 18px;
+  color: rgba(255, 255, 255, .88);
+  font-size: clamp(12px, 1.5vw, 15px);
+  line-height: 1.65;
+}
+
+/* Etiquetas */
+.ganime-carousel-content .eyebrow,
+.ganime-carousel-content .publication-type,
+.ganime-carousel-content .publication-date {
+  display: block;
+  margin-bottom: 9px;
+  color: var(--purple-light);
+  font-size: 10px;
+  font-weight: 850;
+  letter-spacing: 1.8px;
+  text-transform: uppercase;
+}
+
+/* Botones */
+.ganime-carousel-content button,
+.ganime-carousel-content a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 39px;
+  padding: 0 18px;
+  border: 1px solid rgba(189, 145, 255, .55);
+  border-radius: 25px;
+  background: rgba(113, 53, 217, .85);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  transition: var(--transition);
+}
+
+.ganime-carousel-content button:hover,
+.ganime-carousel-content a:hover {
+  background: var(--purple);
+  transform: translateY(-2px);
+}
+
+/* Flechas */
+#publications-carousel .carousel-arrow,
+#publications-carousel .ganime-carousel-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 10;
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, .25);
+  border-radius: 50%;
+  background: rgba(10, 8, 20, .65);
+  color: #fff;
+  font-size: 22px;
+  transform: translateY(-50%);
+  backdrop-filter: blur(8px);
+}
+
+#publications-carousel .carousel-arrow:hover,
+#publications-carousel .ganime-carousel-arrow:hover {
+  border-color: var(--purple-light);
+  background: var(--purple-dark);
+}
+
+#publications-carousel .carousel-prev,
+#publications-carousel .ganime-carousel-prev {
+  left: 12px;
+}
+
+#publications-carousel .carousel-next,
+#publications-carousel .ganime-carousel-next {
+  right: 12px;
+}
+
+/* Indicadores */
+#publications-carousel .carousel-indicators,
+#publications-carousel .ganime-carousel-indicators {
+  position: absolute;
+  right: 0;
+  bottom: 13px;
+  left: 0;
+  z-index: 10;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+}
+
+#publications-carousel .carousel-indicators button,
+#publications-carousel .ganime-carousel-indicators button {
+  width: 8px;
+  height: 8px;
+  min-width: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, .45);
+  transition: var(--transition);
+}
+
+#publications-carousel .carousel-indicators button.active,
+#publications-carousel .ganime-carousel-indicators button.active {
+  width: 23px;
+  background: var(--purple-light);
+}
+
+/* Barra de progreso */
+#publications-carousel .carousel-progress,
+#publications-carousel .ganime-carousel-progress {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  z-index: 11;
+  height: 3px;
+  background: var(--purple);
+}
+
+/* Bienvenida: mismo tamaño y estructura que las noticias */
+.ganime-carousel-welcome-slide {
+  background:
+    radial-gradient(
+      circle at 80% 25%,
+      rgba(155, 92, 255, .4),
+      transparent 35%
+    ),
+    linear-gradient(120deg, #100b20, #35205b);
+}
+
+.ganime-carousel-welcome-slide::before {
+  background: linear-gradient(
+    90deg,
+    rgba(5, 4, 12, .3),
+    rgba(5, 4, 12, .05)
+  );
+}
+
+/* Modo claro */
+body.light-theme #publications-carousel {
+  border-color: rgba(105, 65, 160, .25);
+}
+
+/* Móviles */
+@media (max-width: 599px) {
+  #publications-section {
+    width: 92%;
+    margin: 16px auto 30px;
+  }
+
+  #publications-carousel {
+    border-radius: 19px;
+  }
+
+  .ganime-carousel-slide {
+    height: 245px;
+  }
+
+  .ganime-carousel-content {
+    padding: 22px 42px 30px 20px;
+  }
+
+  .ganime-carousel-content h1,
+  .ganime-carousel-content h2,
+  .ganime-carousel-content h3 {
+    font-size: 25px;
+  }
+
+  .ganime-carousel-content p {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  #publications-carousel .carousel-arrow,
+  #publications-carousel .ganime-carousel-arrow {
+    width: 30px;
+    height: 30px;
+    font-size: 17px;
+  }
+
+  #publications-carousel .carousel-prev,
+  #publications-carousel .ganime-carousel-prev {
+    left: 6px;
+  }
+
+  #publications-carousel .carousel-next,
+  #publications-carousel .ganime-carousel-next {
+    right: 6px;
+  }
+}
+
+/* Pantallas pequeñas */
+@media (max-width: 360px) {
+  .ganime-carousel-slide {
+    height: 225px;
+  }
+
+  .ganime-carousel-content {
+    padding-right: 35px;
+    padding-left: 16px;
+  }
+
+  .ganime-carousel-content h1,
+  .ganime-carousel-content h2,
+  .ganime-carousel-content h3 {
+    font-size: 22px;
+  }
+}
+
+/* Reducir movimiento */
+@media (prefers-reduced-motion: reduce) {
+  #ganime-carousel-track {
+    transition: none;
+  }
+}
