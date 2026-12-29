@@ -6,7 +6,7 @@
 // Caché y actualización automática
 // ============================================================
 
-const CACHE_NAME = "ganime-cache-v19";
+const CACHE_NAME = "ganime-cache-v20";
 
 const APP_FILES = [
   "./",
