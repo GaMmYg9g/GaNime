@@ -1652,7 +1652,7 @@ function createAnimeCard(anime, compact = false) {
             ${escapeHTML(anime.tipo || "Serie")}
           </span>
 
-          ${renderAnimeAdditionalInfo(anime, true)}
+          ${renderAnimeAdditionalInfo(anime, false)}
         </div>
       </button>
 
